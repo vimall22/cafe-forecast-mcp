@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cafe forecast MCP server (demo)</title>
+<style>
+  :root { color-scheme: light dark; --fg: #1d2433; --muted: #5b6475; --card: #f4f6f9; --accent: #0f766e; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #e7eaf0; --muted: #a3acbd; --card: #1a202b; --accent: #2dd4bf; } }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg); }
+  main { max-width: 680px; margin: 0 auto; padding: 40px 20px 56px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .lede { color: var(--muted); margin: 0 0 24px; }
+  .url { display: flex; gap: 8px; align-items: center; background: var(--card); border-radius: 10px; padding: 12px 14px; margin: 8px 0 24px; }
+  .url code { flex: 1; font-size: 15px; word-break: break-all; }
+  button { font: inherit; font-size: 14px; border: 0; border-radius: 8px; padding: 6px 12px; background: var(--accent); color: #fff; cursor: pointer; }
+  h2 { font-size: 18px; margin: 28px 0 8px; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  .note { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cafe forecast MCP server</h1>
+  <p class="lede">A read-only MCP server that answers forecast questions about Larkspindle Coffee, an invented chain of 12 coffee shops, and draws an interactive chart inside the chat. Every figure is synthetic demo data.</p>
+
+  <p>The MCP endpoint is:</p>
+  <div class="url"><code id="url">/mcp</code><button type="button" id="copy">Copy</button></div>
+
+  <h2>Add it to Claude</h2>
+  <ol>
+    <li>In Claude, open your connector settings (claude.ai/customize/connectors).</li>
+    <li>Click <b>+ Add</b>, then <b>Add custom connector</b>.</li>
+    <li>Paste the URL above and click <b>Continue</b>.</li>
+    <li>Check the name, set <b>Sign-in method</b> to <b>No sign-in</b>, and click <b>Add</b>.</li>
+  </ol>
+  <p class="note">On Team and Enterprise plans an Owner adds it under Organization settings &gt; Connectors. Claude marks custom connectors as not verified by Anthropic.</p>
+
+  <h2>Questions to try</h2>
+  <ul>
+    <li>Which shops are likely to run tight on Saturday?</li>
+    <li>How is Wickerlamp Pier looking for the next two weeks?</li>
+    <li>Show me the forecast chart for the whole chain.</li>
+  </ul>
+
+  <h2>What it does not do</h2>
+  <p>It has no sign-in and cannot change anything: all five tools only read a fixed snapshot. The data is invented, so anyone with the URL can read it safely.</p>
+  <p class="note">Synthetic demo data: an invented coffee chain, not real figures.</p>
+</main>
+<script>
+  var url = location.origin + '/mcp';
+  document.getElementById('url').textContent = url;
+  document.getElementById('copy').addEventListener('click', function () {
+    navigator.clipboard.writeText(url).then(function () { document.getElementById('copy').textContent = 'Copied'; });
+  });
+</script>
+</body>
+</html>
