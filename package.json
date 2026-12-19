@@ -1,0 +1,35 @@
+{
+  "name": "cafe-forecast-mcp",
+  "version": "0.1.0",
+  "description": "A read-only MCP server with an interactive chart (MCP App) that answers forecast questions about an invented 12-shop coffee chain.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "data:generate": "tsx scripts/generate-sales.ts",
+    "data:snapshot": "tsx scripts/build-snapshot.ts",
+    "data": "npm run data:generate && npm run data:snapshot",
+    "dev": "tsx scripts/dev.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run typecheck && vitest run",
+    "test:view": "tsx scripts/view-test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/core": "2.4.0",
+    "@modelcontextprotocol/node": "2.1.2",
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

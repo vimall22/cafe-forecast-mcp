@@ -1,0 +1,9 @@
+.env*
+.vercel
+.build
+coverage
+dist
+test
+scripts
+view-test-output
+data/sales.csv
