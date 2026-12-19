@@ -76,7 +76,7 @@ describe('get_shop_forecast', () => {
     const cases: [string, string][] = [
       ['wickerlamp peir', 'wickerlamp-pier'], ['Brassdial Sq', 'brassdial-square'], ['saltwhorl', 'saltwhorl-yard'],
       ['the station', 'railwhistle-halt'], ['campus', 'scholmere-green'], ['emberkiln-hill', 'emberkiln-hill'], ['shutleby lane', 'shuttleby-lane'],
-      ['harbour', 'harbor'], ['old town', 'old-town'], ['UPLANDS', 'uplands'], ['all shops', 'chain'], ['Larkspindle', 'chain'],
+      ['harbour', 'harbor'], ['old town', 'old-town'], ['UPLANDS', 'uplands'], ['all shops', 'chain'], ['Larkspindle', 'chain'], ['Brisquell', 'chain'], ['Old Brisquell', 'old-town'],
     ];
     for (const [input, id] of cases) {
       const a = shopForecast({ shop: input });

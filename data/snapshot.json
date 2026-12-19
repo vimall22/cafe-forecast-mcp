@@ -37,12 +37,13 @@
  "areas": [
   {
    "id": "harbor",
-   "name": "Harbor",
+   "name": "Brisquell Harbor",
    "aliases": [
+    "harbor",
     "harbour",
+    "the harbor",
     "waterfront",
     "seafront",
-    "the harbor",
     "marina"
    ],
    "shopIds": [
@@ -54,11 +55,12 @@
   },
   {
    "id": "old-town",
-   "name": "Old Town",
+   "name": "Old Brisquell",
    "aliases": [
+    "old town",
     "oldtown",
-    "town centre",
     "town center",
+    "town centre",
     "downtown"
    ],
    "shopIds": [
@@ -70,8 +72,9 @@
   },
   {
    "id": "uplands",
-   "name": "Uplands",
+   "name": "Brisquell Uplands",
    "aliases": [
+    "uplands",
     "upland",
     "the uplands"
    ],
@@ -88,27 +91,30 @@
    "id": "wickerlamp-pier",
    "name": "Wickerlamp Pier",
    "areaId": "harbor",
-   "areaName": "Harbor",
+   "areaName": "Brisquell Harbor",
    "aliases": [
-    "pier",
-    "wickerlamp"
+    "wickerlamp",
+    "the pier",
+    "pier"
    ]
   },
   {
    "id": "tollwhistle-quay",
    "name": "Tollwhistle Quay",
    "areaId": "harbor",
-   "areaName": "Harbor",
+   "areaName": "Brisquell Harbor",
    "aliases": [
+    "tollwhistle",
     "ferry",
-    "ferry terminal"
+    "ferry terminal",
+    "the quay"
    ]
   },
   {
    "id": "saltwhorl-yard",
    "name": "Saltwhorl Yard",
    "areaId": "harbor",
-   "areaName": "Harbor",
+   "areaName": "Brisquell Harbor",
    "aliases": [
     "saltwhorl",
     "salt yard"
@@ -118,8 +124,9 @@
    "id": "oarsend-row",
    "name": "Oarsend Row",
    "areaId": "harbor",
-   "areaName": "Harbor",
+   "areaName": "Brisquell Harbor",
    "aliases": [
+    "oarsend",
     "boatshed",
     "boat shed"
    ]
@@ -128,7 +135,7 @@
    "id": "brassdial-square",
    "name": "Brassdial Square",
    "areaId": "old-town",
-   "areaName": "Old Town",
+   "areaName": "Old Brisquell",
    "aliases": [
     "brassdial",
     "clock tower",
@@ -139,17 +146,17 @@
    "id": "ledgerhall-row",
    "name": "Ledgerhall Row",
    "areaId": "old-town",
-   "areaName": "Old Town",
+   "areaName": "Old Brisquell",
    "aliases": [
     "ledgerhall",
-    "ledger hall"
+    "offices"
    ]
   },
   {
    "id": "vatterly-arches",
    "name": "Vatterly Arches",
    "areaId": "old-town",
-   "areaName": "Old Town",
+   "areaName": "Old Brisquell",
    "aliases": [
     "vatterly",
     "arches"
@@ -159,18 +166,18 @@
    "id": "shuttleby-lane",
    "name": "Shuttleby Lane",
    "areaId": "old-town",
-   "areaName": "Old Town",
+   "areaName": "Old Brisquell",
    "aliases": [
-    "shuttleby",
-    "shuttleby lane"
+    "shuttleby"
    ]
   },
   {
    "id": "scholmere-green",
    "name": "Scholmere Green",
    "areaId": "uplands",
-   "areaName": "Uplands",
+   "areaName": "Brisquell Uplands",
    "aliases": [
+    "scholmere",
     "college",
     "campus",
     "the green"
@@ -180,19 +187,21 @@
    "id": "railwhistle-halt",
    "name": "Railwhistle Halt",
    "areaId": "uplands",
-   "areaName": "Uplands",
+   "areaName": "Brisquell Uplands",
    "aliases": [
+    "railwhistle",
     "station",
     "the station",
-    "railwhistle"
+    "train station"
    ]
   },
   {
    "id": "pippinfold-rise",
    "name": "Pippinfold Rise",
    "areaId": "uplands",
-   "areaName": "Uplands",
+   "areaName": "Brisquell Uplands",
    "aliases": [
+    "pippinfold",
     "orchard"
    ]
   },
@@ -200,8 +209,9 @@
    "id": "emberkiln-hill",
    "name": "Emberkiln Hill",
    "areaId": "uplands",
-   "areaName": "Uplands",
+   "areaName": "Brisquell Uplands",
    "aliases": [
+    "emberkiln",
     "kiln"
    ]
   }
@@ -633,7 +643,7 @@
   "harbor": {
    "id": "harbor",
    "kind": "area",
-   "name": "Harbor",
+   "name": "Brisquell Harbor",
    "shopIds": [
     "wickerlamp-pier",
     "tollwhistle-quay",
@@ -1020,7 +1030,7 @@
   "old-town": {
    "id": "old-town",
    "kind": "area",
-   "name": "Old Town",
+   "name": "Old Brisquell",
    "shopIds": [
     "brassdial-square",
     "ledgerhall-row",
@@ -1412,7 +1422,7 @@
   "uplands": {
    "id": "uplands",
    "kind": "area",
-   "name": "Uplands",
+   "name": "Brisquell Uplands",
    "shopIds": [
     "scholmere-green",
     "railwhistle-halt",
@@ -9297,7 +9307,7 @@
    "harbor": {
     "scopeId": "harbor",
     "kind": "area",
-    "name": "Harbor",
+    "name": "Brisquell Harbor",
     "soldSoFar": 15347,
     "soldSoFarLabel": "$15,347",
     "restMostLikely": 52080,
@@ -9315,12 +9325,12 @@
     "gapLabel": "$1,430 above the $66,000 target",
     "verdict": "on_track",
     "verdictLabel": "On track",
-    "line": "Harbor is on track: most likely $67,430, $1,430 above the $66,000 target, though the bottom of the likely range ($64,650) falls short."
+    "line": "Brisquell Harbor is on track: most likely $67,430, $1,430 above the $66,000 target, though the bottom of the likely range ($64,650) falls short."
    },
    "old-town": {
     "scopeId": "old-town",
     "kind": "area",
-    "name": "Old Town",
+    "name": "Old Brisquell",
     "soldSoFar": 17901,
     "soldSoFarLabel": "$17,901",
     "restMostLikely": 45940,
@@ -9338,12 +9348,12 @@
     "gapLabel": "$340 above the $63,500 target",
     "verdict": "on_track",
     "verdictLabel": "On track",
-    "line": "Old Town is on track: most likely $63,840, $340 above the $63,500 target, though the bottom of the likely range ($62,220) falls short."
+    "line": "Old Brisquell is on track: most likely $63,840, $340 above the $63,500 target, though the bottom of the likely range ($62,220) falls short."
    },
    "uplands": {
     "scopeId": "uplands",
     "kind": "area",
-    "name": "Uplands",
+    "name": "Brisquell Uplands",
     "soldSoFar": 17351,
     "soldSoFarLabel": "$17,351",
     "restMostLikely": 39380,
@@ -9361,7 +9371,7 @@
     "gapLabel": "$1,330 above the $55,400 target",
     "verdict": "ahead",
     "verdictLabel": "Ahead",
-    "line": "Uplands is ahead: most likely $56,730, $1,330 above the $55,400 target, and even the bottom of the likely range ($55,480) clears it."
+    "line": "Brisquell Uplands is ahead: most likely $56,730, $1,330 above the $55,400 target, and even the bottom of the likely range ($55,480) clears it."
    },
    "wickerlamp-pier": {
     "scopeId": "wickerlamp-pier",

@@ -16,7 +16,7 @@ Every figure is synthetic. The sales history comes from a seeded generator, and 
 - "How is Wickerlamp Pier looking for the next two weeks?"
 - "Why is Brassdial Square so high on the 24th?"
 - "Is the chain on track for this week's target? Who is behind?"
-- "Show me the forecast chart for the Harbor area."
+- "Show me the forecast chart for Brisquell Harbor."
 
 ## Add it to Claude as a custom connector
 
@@ -59,11 +59,11 @@ The chart is one self-contained HTML document served as `ui://cafe-forecast-mcp/
 
 Larkspindle Coffee runs 12 shops in three areas of Brisquell, an invented coastal region:
 
-- **Harbor:** Wickerlamp Pier, Tollwhistle Quay, Saltwhorl Yard, Oarsend Row (closed Mondays)
-- **Old Town:** Brassdial Square, Ledgerhall Row (closed Sundays), Vatterly Arches, Shuttleby Lane
-- **Uplands:** Scholmere Green (closed Sundays), Railwhistle Halt, Pippinfold Rise, Emberkiln Hill
+- **Brisquell Harbor:** Wickerlamp Pier, Tollwhistle Quay, Saltwhorl Yard, Oarsend Row (closed Mondays)
+- **Old Brisquell:** Brassdial Square, Ledgerhall Row (closed Sundays), Vatterly Arches, Shuttleby Lane
+- **Brisquell Uplands:** Scholmere Green (closed Sundays), Railwhistle Halt, Pippinfold Rise, Emberkiln Hill
 
-The calendar has the Brisquell Lantern Tide (a weekend each October), the Brisquell Half Marathon, the Scholmere College Open Day, the Old Brisquell Makers Market (the fourth Saturday of each month) and the college's breaks.
+The calendar has the Brisquell Lantern Tide (a festival weekend each October), the Brisquell Half Marathon, the Scholmere College Open Day, the Old Brisquell Makers Market (the fourth Saturday of each month) and the college's breaks.
 
 The history is one year of daily sales per shop, 14 Oct 2025 to 13 Oct 2026, written by `scripts/generate-sales.ts` with a fixed seed:
 
@@ -115,7 +115,7 @@ The server (`src/server.ts`, `src/tools.ts`) imports only `data/snapshot.json`. 
 `npm test` runs the typecheck and 60 checks with [Vitest](https://vitest.dev). GitHub Actions runs them on Node 20 and 22.
 
 - **Rebuild equals committed.** The generator reproduces `data/sales.csv` byte for byte, and rebuilding the snapshot from it reproduces `data/snapshot.json` byte for byte. The generator uses only basic arithmetic and no locale formatting, so the bytes are the same on every Node version.
-- **The engine learns what was planted.** The Makers Market lift comes out within 0.08 of the hidden value at every Old Town shop (12 past runs), the college break effect within 0.06, and the closed days are found from the sales alone.
+- **The engine learns what was planted.** The Makers Market lift comes out within 0.08 of the hidden value at every shop it reaches (12 past runs), the college break effect within 0.06, and the closed days are found from the sales alone.
 - **Every figure follows the stated rules.** Every likely range equals most likely times its backtest band, rounded to $10; areas and the chain are the sums of their shops; 7 and 14-day totals add their days; each day's working multiplies out to its most likely figure; the week's landing and verdict follow the rule; and there is an alert for exactly the shop-days above their rota line and the shops behind or at risk.
 - **Every tool says what the snapshot says.** For every shop, area and day, each tool's text contains the snapshot's own strings and its `structuredContent` equals the snapshot's data. Typos, aliases, ids, ambiguous names and day phrases are covered, and every answer keeps the writing rules and ends with the data notice.
 - **The chart gets exactly the snapshot.** For all 16 scopes the chart payload's days, totals and recent sales equal the snapshot; the view document has no outside URL, script or stylesheet, and speaks the MCP Apps handshake.

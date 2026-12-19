@@ -42,9 +42,9 @@ export interface AreaConfig {
 }
 
 export const AREAS: AreaConfig[] = [
-  { id: 'harbor', name: 'Harbor', aliases: ['harbour', 'waterfront', 'seafront', 'the harbor', 'marina'] },
-  { id: 'old-town', name: 'Old Town', aliases: ['oldtown', 'town centre', 'town center', 'downtown'] },
-  { id: 'uplands', name: 'Uplands', aliases: ['upland', 'the uplands'] },
+  { id: 'harbor', name: 'Brisquell Harbor', aliases: ['harbor', 'harbour', 'the harbor', 'waterfront', 'seafront', 'marina'] },
+  { id: 'old-town', name: 'Old Brisquell', aliases: ['old town', 'oldtown', 'town center', 'town centre', 'downtown'] },
+  { id: 'uplands', name: 'Brisquell Uplands', aliases: ['uplands', 'upland', 'the uplands'] },
 ];
 
 export type SeasonKind = 'seaside' | 'town' | 'commuter';
@@ -76,12 +76,12 @@ const COMMUTER_WEEK: Week = [1.15, 1.2, 1.2, 1.15, 1.05, 0.6, 0.48];
 
 export const SHOPS: ShopConfig[] = [
   {
-    id: 'wickerlamp-pier', name: 'Wickerlamp Pier', areaId: 'harbor', aliases: ['pier', 'wickerlamp'],
+    id: 'wickerlamp-pier', name: 'Wickerlamp Pier', areaId: 'harbor', aliases: ['wickerlamp', 'the pier', 'pier'],
     rota: { weekday: 2900, weekend: 3600 }, weeklyTarget: 18000,
     truth: { base: 2400, week: SEASIDE_WEEK, season: 'seaside', noise: 0.09, weather: 2.5, trendPerYear: 0.04 },
   },
   {
-    id: 'tollwhistle-quay', name: 'Tollwhistle Quay', areaId: 'harbor', aliases: ['ferry', 'ferry terminal'],
+    id: 'tollwhistle-quay', name: 'Tollwhistle Quay', areaId: 'harbor', aliases: ['tollwhistle', 'ferry', 'ferry terminal', 'the quay'],
     rota: { weekday: 4000, weekend: 2100 }, weeklyTarget: 20000,
     truth: { base: 2600, week: COMMUTER_WEEK, season: 'commuter', noise: 0.08, weather: 1, trendPerYear: 0.02 },
   },
@@ -91,7 +91,7 @@ export const SHOPS: ShopConfig[] = [
     truth: { base: 2100, week: [0.85, 0.85, 0.9, 0.95, 1.05, 1.45, 1.4], season: 'seaside', noise: 0.1, weather: 1.8, trendPerYear: 0.03 },
   },
   {
-    id: 'oarsend-row', name: 'Oarsend Row', areaId: 'harbor', aliases: ['boatshed', 'boat shed'],
+    id: 'oarsend-row', name: 'Oarsend Row', areaId: 'harbor', aliases: ['oarsend', 'boatshed', 'boat shed'],
     rota: { weekday: 2400, weekend: 3000 }, weeklyTarget: 11500,
     truth: { base: 1700, week: [0, 0.85, 0.9, 0.95, 1.1, 1.4, 1.35], season: 'seaside', noise: 0.11, weather: 2.2, trendPerYear: 0.0 },
   },
@@ -101,7 +101,7 @@ export const SHOPS: ShopConfig[] = [
     truth: { base: 2800, week: [0.9, 0.9, 0.95, 0.95, 1.05, 1.4, 1.0], season: 'town', noise: 0.08, weather: 1, trendPerYear: 0.03 },
   },
   {
-    id: 'ledgerhall-row', name: 'Ledgerhall Row', areaId: 'old-town', aliases: ['ledgerhall', 'ledger hall'],
+    id: 'ledgerhall-row', name: 'Ledgerhall Row', areaId: 'old-town', aliases: ['ledgerhall', 'offices'],
     rota: { weekday: 3500, weekend: 1600 }, weeklyTarget: 15900,
     truth: { base: 2500, week: [1.1, 1.15, 1.15, 1.1, 1.0, 0.5, 0], season: 'commuter', noise: 0.08, weather: 0.8, trendPerYear: 0.02 },
   },
@@ -111,27 +111,27 @@ export const SHOPS: ShopConfig[] = [
     truth: { base: 2000, week: [0.95, 0.95, 1.0, 1.0, 1.1, 1.25, 1.05], season: 'town', noise: 0.09, weather: 1, trendPerYear: 0.05 },
   },
   {
-    id: 'shuttleby-lane', name: 'Shuttleby Lane', areaId: 'old-town', aliases: ['shuttleby', "shuttleby lane"],
+    id: 'shuttleby-lane', name: 'Shuttleby Lane', areaId: 'old-town', aliases: ['shuttleby'],
     rota: { weekday: 2000, weekend: 2500 }, weeklyTarget: 11600,
     truth: { base: 1600, week: [0.9, 0.9, 0.9, 0.95, 1.0, 1.3, 1.2], season: 'town', noise: 0.1, weather: 1, trendPerYear: -0.05 },
   },
   {
-    id: 'scholmere-green', name: 'Scholmere Green', areaId: 'uplands', aliases: ['college', 'campus', 'the green'],
+    id: 'scholmere-green', name: 'Scholmere Green', areaId: 'uplands', aliases: ['scholmere', 'college', 'campus', 'the green'],
     rota: { weekday: 3200, weekend: 1400 }, weeklyTarget: 13800,
     truth: { base: 2200, week: [1.15, 1.2, 1.2, 1.15, 0.95, 0.45, 0], season: 'commuter', noise: 0.1, weather: 0.8, trendPerYear: 0.03 },
   },
   {
-    id: 'railwhistle-halt', name: 'Railwhistle Halt', areaId: 'uplands', aliases: ['station', 'the station', 'railwhistle'],
+    id: 'railwhistle-halt', name: 'Railwhistle Halt', areaId: 'uplands', aliases: ['railwhistle', 'station', 'the station', 'train station'],
     rota: { weekday: 3600, weekend: 1900 }, weeklyTarget: 16000,
     truth: { base: 2300, week: COMMUTER_WEEK, season: 'commuter', noise: 0.09, weather: 1, trendPerYear: 0.02 },
   },
   {
-    id: 'pippinfold-rise', name: 'Pippinfold Rise', areaId: 'uplands', aliases: ['orchard'],
+    id: 'pippinfold-rise', name: 'Pippinfold Rise', areaId: 'uplands', aliases: ['pippinfold', 'orchard'],
     rota: { weekday: 2100, weekend: 2700 }, weeklyTarget: 11100,
     truth: { base: 1500, week: [0.9, 0.9, 0.9, 0.95, 1.0, 1.3, 1.2], season: 'town', noise: 0.11, weather: 1, trendPerYear: 0.04 },
   },
   {
-    id: 'emberkiln-hill', name: 'Emberkiln Hill', areaId: 'uplands', aliases: ['kiln'],
+    id: 'emberkiln-hill', name: 'Emberkiln Hill', areaId: 'uplands', aliases: ['emberkiln', 'kiln'],
     rota: { weekday: 2700, weekend: 3400 }, weeklyTarget: 14500,
     truth: { base: 1900, week: [0.9, 0.95, 0.95, 1.0, 1.1, 1.35, 1.15], season: 'town', noise: 0.09, weather: 1, trendPerYear: 0.06 },
   },

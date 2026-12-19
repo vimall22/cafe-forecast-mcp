@@ -66,7 +66,7 @@ function score(input: string, variant: string): number {
 
 export function targets(s: Snapshot): { target: Target; variants: string[] }[] {
   return [
-    { target: { kind: 'chain', id: 'chain', name: s.meta.chain }, variants: [s.meta.chain, ...CHAIN_ALIASES] },
+    { target: { kind: 'chain', id: 'chain', name: s.meta.chain }, variants: [s.meta.chain, s.meta.region, `all of ${s.meta.region}`, ...CHAIN_ALIASES] },
     ...s.areas.map((a) => ({ target: { kind: 'area' as const, id: a.id, name: a.name }, variants: [a.name, a.id, ...a.aliases] })),
     ...s.shops.map((p) => ({ target: { kind: 'shop' as const, id: p.id, name: p.name }, variants: [p.name, p.id, ...p.aliases] })),
   ];
