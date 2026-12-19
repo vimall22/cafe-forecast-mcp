@@ -1,11 +1,12 @@
 // Vercel Function: Streamable HTTP MCP endpoint at /api/mcp (and /mcp through
-// the rewrite in vercel.json). A web-standard fetch handler, no state.
-import { createHandler } from '../src/server.js';
+// the rewrite in vercel.json). A web-standard fetch handler, no state, behind the
+// Origin, size and batch checks in src/endpoint.ts.
+import { createEndpoint } from '../src/endpoint.js';
 
-const handler = createHandler();
+const endpoint = createEndpoint();
 
 export default {
   fetch(request: Request): Promise<Response> {
-    return handler.fetch(request);
+    return endpoint.fetch(request);
   },
 };

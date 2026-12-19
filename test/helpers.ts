@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import { createHandler } from '../src/server.js';
+import { createEndpoint } from '../src/endpoint.js';
 import type { Snapshot } from '../src/snapshot-types.js';
 
 export const root = (rel: string) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
@@ -15,10 +15,10 @@ export const BROKEN = /[\u2013\u2014]|\bNaN\b|\bundefined\b|\bInfinity\b|\[objec
 
 export const IN_PROCESS_URL = 'http://cafe-forecast.local/mcp';
 
-/** fetch that sends requests straight into the handler, no network. */
+/** fetch that sends requests straight into the endpoint (the one Vercel serves), no network. */
 export function inProcessFetch(): typeof fetch {
-  const handler = createHandler();
-  return ((input: RequestInfo | URL, init?: RequestInit) => handler.fetch(new Request(input, init))) as typeof fetch;
+  const endpoint = createEndpoint();
+  return ((input: RequestInfo | URL, init?: RequestInit) => endpoint.fetch(new Request(input, init))) as typeof fetch;
 }
 
 export async function connectClient(url: string, mode: 'auto' | 'legacy', fetchImpl?: typeof fetch): Promise<Client> {

@@ -1,4 +1,4 @@
-// A local HTTP server for testing: the same handler as the Vercel Function, bound
+// A local HTTP server for testing: the same endpoint as the Vercel Function, bound
 // to 127.0.0.1, behind the SDK's localhost Host and Origin guards (the handler
 // checks neither itself). Not deployed.
 import { readFile } from 'node:fs/promises';
@@ -6,12 +6,12 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { localhostHostValidation, localhostOriginValidation, toNodeHandler } from '@modelcontextprotocol/node';
-import { createHandler } from '../src/server.js';
+import { createEndpoint } from '../src/endpoint.js';
 
 const INDEX = fileURLToPath(new URL('../public/index.html', import.meta.url));
 
 export async function startLocalServer(port = 3330): Promise<{ server: Server; url: string; close: () => Promise<void> }> {
-  const node = toNodeHandler(createHandler());
+  const node = toNodeHandler(createEndpoint());
   const validateHost = localhostHostValidation();
   const validateOrigin = localhostOriginValidation();
   const index = await readFile(INDEX, 'utf8');

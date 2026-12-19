@@ -101,6 +101,6 @@ export function buildServer(): McpServer {
 }
 
 /** A web-standard fetch handler: a fresh server for every request. */
-export function createHandler(): McpHttpHandler {
-  return createMcpHandler(() => buildServer(), { onerror: (e) => console.error(`[${SERVER_NAME}]`, e.message) });
+export function createHandler(options: { maxRequestBodySize?: number } = {}): McpHttpHandler {
+  return createMcpHandler(() => buildServer(), { ...options, onerror: (e) => console.error(`[${SERVER_NAME}]`, e.message) });
 }

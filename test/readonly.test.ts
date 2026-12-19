@@ -60,7 +60,7 @@ describe('nothing can change', () => {
   });
 
   it('the runtime code has no writes, network calls, environment reads or child processes', () => {
-    for (const f of ['api/mcp.ts', 'src/server.ts', 'src/tools.ts', 'src/match.ts', 'src/snapshot.ts', 'src/chart-view.ts']) {
+    for (const f of ['api/mcp.ts', 'src/endpoint.ts', 'src/server.ts', 'src/tools.ts', 'src/match.ts', 'src/snapshot.ts', 'src/chart-view.ts']) {
       const code = readFileSync(root(f), 'utf8');
       expect(code, f).not.toMatch(/node:fs|node:net|node:http|writeFile|appendFile|createWriteStream|unlink|XMLHttpRequest|WebSocket|process\.env|child_process|\beval\(/);
       // The only fetch is the Vercel handler's own method; nothing calls out.
