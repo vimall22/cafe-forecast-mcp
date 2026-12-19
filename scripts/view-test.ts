@@ -29,7 +29,7 @@ const CHROME = process.env.CHROME ?? [
   '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
 ].find((p) => existsSync(p));
 
-interface Case { name: string; tool: string; args: Record<string, unknown>; width: number; theme: 'light' | 'dark'; hover?: number; expect: string[] }
+interface Case { name: string; tool: string; args: Record<string, unknown>; width: number; theme: 'light' | 'dark'; hover?: number; expect: string[]; mutate?: (r: any) => any }
 
 const pier = snapshot.scopes['wickerlamp-pier']!;
 const boat = snapshot.scopes['oarsend-row']!;
@@ -42,6 +42,7 @@ const CASES: Case[] = [
   { name: 'chain-360', tool: 'show_forecast_chart', args: {}, width: 360, theme: 'light', expect: [chain.next14.mostLikely] },
   { name: 'shop-dark-720', tool: 'show_forecast_chart', args: { shop: 'Brassdial Square' }, width: 720, theme: 'dark', expect: [snapshot.scopes['brassdial-square']!.next14.mostLikely] },
   { name: 'error-ambiguous', tool: 'show_forecast_chart', args: { shop: 'row' }, width: 720, theme: 'light', expect: ['could mean Oarsend Row or Ledgerhall Row'] },
+  { name: 'error-malformed-payload', tool: 'show_forecast_chart', args: {}, width: 720, theme: 'light', expect: ['not in the expected shape'], mutate: (r) => ({ ...r, structuredContent: { ...r.structuredContent, days: Array.from({ length: 500 }, () => ({})) } }) },
 ];
 
 async function main() {
@@ -65,7 +66,8 @@ async function main() {
   let failed = 0;
   try {
     for (const c of CASES) {
-      const result = await client.callTool({ name: c.tool, arguments: c.args });
+      const raw = await client.callTool({ name: c.tool, arguments: c.args });
+      const result = c.mutate ? c.mutate(raw) : raw;
       const ctx = await browser.newContext({ viewport: { width: c.width + 40, height: 900 }, deviceScaleFactor: Number(process.env.VIEW_SCALE ?? 1) });
       const p = await ctx.newPage();
       const problems: string[] = [];

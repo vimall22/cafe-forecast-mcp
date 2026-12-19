@@ -7,9 +7,56 @@
 // structuredContent of ui/notifications/tool-result. Every label it shows comes
 // from the tool result; it only formats axis ticks.
 //
-// The script is plain ES2019 inside a template literal: no backticks, no dollar-brace.
+// The script is plain ES2019 inside a template literal: no backticks, no dollar-brace
+// (the one interpolation joins in VIEW_VALIDATOR, the payload check, as source).
 
 export const VIEW_URI = 'ui://cafe-forecast-mcp/forecast-chart.html';
+
+/**
+ * The view's payload check, as plain ES2019 source. It runs in the view before
+ * anything is drawn, and the tests run the same source. It checks the shape,
+ * the types and the bounds of every field the view reads, so a malformed or
+ * oversized tool result shows a message instead of breaking the chart.
+ */
+export const VIEW_VALIDATOR = `function validChart(d) {
+  var MAX_AMOUNT = 100000000;
+  var STATUS = ['tight', 'could_run_tight', 'ok', 'closed'];
+  function str(v, max) { return typeof v === 'string' && v.length <= max; }
+  function num(v) { return typeof v === 'number' && isFinite(v) && v >= 0 && v <= MAX_AMOUNT; }
+  function obj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function label(v) { return str(v, 24) && v.split(' ').length === 3; }
+  function events(list) {
+    if (!Array.isArray(list) || list.length > 6) return false;
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (!obj(e) || !str(e.name, 80) || (e.liftLabel !== undefined && !str(e.liftLabel, 24))) return false;
+    }
+    return true;
+  }
+  if (!obj(d) || d.view !== 'cafe-forecast-chart') return false;
+  if (!str(d.title, 200) || !str(d.subtitle, 300) || !str(d.notice, 300) || !str(d.asOf, 120) || !str(d.forecastVersion, 40) || !str(d.currencySymbol, 4)) return false;
+  if (!obj(d.total) || !str(d.total.mostLikely, 30) || !str(d.total.likelyRange, 60)) return false;
+  if (!obj(d.today) || !label(d.today.label) || !str(d.today.mostLikely, 30) || !str(d.today.likelyRange, 60) || typeof d.today.open !== 'boolean') return false;
+  if (!obj(d.busiest) || !label(d.busiest.label) || !str(d.busiest.mostLikely, 30)) return false;
+  if (!obj(d.legend)) return false;
+  var keys = ['actual', 'mostLikely', 'range', 'staffing', 'weekend'];
+  for (var k = 0; k < keys.length; k++) if (!str(d.legend[keys[k]], 60)) return false;
+  if (d.staffing !== null && (!obj(d.staffing) || !str(d.staffing.weekdayLabel, 30) || !str(d.staffing.weekendLabel, 30))) return false;
+  if (!Array.isArray(d.recent) || d.recent.length < 1 || d.recent.length > 31) return false;
+  if (!Array.isArray(d.days) || d.days.length < 1 || d.days.length > 31) return false;
+  for (var i = 0; i < d.recent.length; i++) {
+    var r = d.recent[i];
+    if (!obj(r) || !label(r.label) || !num(r.actual) || !str(r.actualLabel, 30) || typeof r.open !== 'boolean') return false;
+  }
+  for (var j = 0; j < d.days.length; j++) {
+    var day = d.days[j];
+    if (!obj(day) || !label(day.label) || typeof day.open !== 'boolean' || typeof day.weekend !== 'boolean') return false;
+    if (!num(day.p10) || !num(day.p50) || !num(day.p90) || day.p10 > day.p50 || day.p50 > day.p90) return false;
+    if (!str(day.mostLikely, 30) || !str(day.likelyRange, 60) || !events(day.events)) return false;
+    if (day.staffing !== undefined && (!obj(day.staffing) || !num(day.staffing.line) || !str(day.staffing.lineLabel, 30) || STATUS.indexOf(day.staffing.status) < 0)) return false;
+  }
+  return true;
+}`;
 
 export const VIEW_HTML = `<!DOCTYPE html>
 <html lang="en">
@@ -106,6 +153,7 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
 </div>
 <div class="message" id="message">Loading the chart...</div>
 <script>
+${VIEW_VALIDATOR}
 (function () {
   'use strict';
   var host = window.parent;
@@ -161,6 +209,7 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
   function render(result) {
     var d = result && result.structuredContent;
     if (!d || d.view !== 'cafe-forecast-chart' || result.isError) { showMessage(resultText(result)); return; }
+    if (!validChart(d)) { showMessage('The chart data was not in the expected shape, so it was not drawn. Ask for the chart again.'); return; }
     data = d;
     el('message').hidden = true;
     el('content').hidden = false;

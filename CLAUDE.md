@@ -9,7 +9,8 @@ A read-only MCP server with one MCP App chart, over a synthetic snapshot of an i
 - **Invented data only.** Never add the name of a real business, place or person. New shops, areas and events must be made up.
 - **Deterministic.** The generator and engine use basic arithmetic and no locale APIs, so the committed CSV and snapshot rebuild byte for byte on Node 20, 22 and 24. Keep it that way.
 - **Answers:** plain words, US spelling, no em or en dashes, and say the data is synthetic. The snapshot guard and the tests enforce the dashes.
-- **The view** (`src/chart-view.ts`) is one self-contained HTML string: no outside URLs, and its script uses no backticks or dollar-brace.
+- **The view** (`src/chart-view.ts`) is one self-contained HTML string: no outside URLs, and its script uses no backticks or dollar-brace. It checks every payload with `VIEW_VALIDATOR` before drawing; when the payload changes, change the validator and its tests too.
+- **The endpoint** (`src/endpoint.ts`) checks Origin, a 64 KB body cap and a batch cap before the MCP handler. Keep both `api/mcp.ts` and the local server on it.
 - **Commits:** small and honest. Run `npm test` before each one.
 
 ## Commands

@@ -1,7 +1,7 @@
 // The chart tool hands the view exactly the snapshot's figures, and the view is
 // one self-contained document that speaks the MCP Apps handshake.
 import { describe, expect, it } from 'vitest';
-import { VIEW_HTML, VIEW_URI } from '../src/chart-view.js';
+import { VIEW_HTML, VIEW_URI, VIEW_VALIDATOR } from '../src/chart-view.js';
 import { snapshot } from '../src/snapshot.js';
 import { chart, CHART_VIEW_ID } from '../src/tools.js';
 import { BROKEN } from './helpers.js';
@@ -84,3 +84,40 @@ describe('the view document', () => {
     expect(() => new Function(script)).not.toThrow();
   });
 });
+
+describe("the view's payload check", () => {
+  // The same source the view runs, evaluated here.
+  const validChart = new Function(`${VIEW_VALIDATOR}\nreturn validChart;`)() as (d: unknown) => boolean;
+  const good = () => JSON.parse(JSON.stringify(chart({ shop: 'Wickerlamp Pier' }).structured)) as Record<string, any>;
+
+  it('passes every real chart payload', () => {
+    for (const id of snap.order) expect(validChart(chart(id === 'chain' ? {} : { shop: snap.scopes[id]!.name }).structured), id).toBe(true);
+  });
+
+  it('refuses malformed or oversized payloads', () => {
+    const cases: [string, (d: Record<string, any>) => unknown][] = [
+      ['null', () => null],
+      ['wrong view', (d) => ({ ...d, view: 'other' })],
+      ['days not a list', (d) => ({ ...d, days: 'x' })],
+      ['no days', (d) => ({ ...d, days: [] })],
+      ['too many days', (d) => ({ ...d, days: Array.from({ length: 40 }, () => d.days[0]) })],
+      ['too many recent days', (d) => ({ ...d, recent: Array.from({ length: 40 }, () => d.recent[0]) })],
+      ['a figure that is not a number', (d) => { d.days[2].p50 = '3100'; return d; }],
+      ['a figure that is not finite', (d) => { d.days[2].p90 = 1e400; return d; }],
+      ['a negative figure', (d) => { d.recent[0].actual = -5; return d; }],
+      ['range out of order', (d) => { d.days[2].p10 = d.days[2].p90 + 10; return d; }],
+      ['an oversized title', (d) => ({ ...d, title: 'x'.repeat(5000) })],
+      ['too many events in a day', (d) => { d.days[2].events = Array.from({ length: 50 }, () => ({ name: 'E' })); return d; }],
+      ['a day label the axis cannot split', (d) => { d.days[0].label = 'Wednesday'; return d; }],
+      ['an unknown staffing status', (d) => { d.days[2].staffing.status = 'boom'; return d; }],
+      ['legend missing', (d) => { delete d.legend; return d; }],
+    ];
+    for (const [name, make] of cases) expect(validChart(make(good())), name).toBe(false);
+  });
+
+  it('the view runs the check before drawing', () => {
+    expect(VIEW_HTML).toContain(VIEW_VALIDATOR);
+    expect(VIEW_HTML).toContain("if (!validChart(d)) { showMessage('The chart data was not in the expected shape");
+  });
+});
+
