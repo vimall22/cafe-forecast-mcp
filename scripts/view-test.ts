@@ -37,7 +37,7 @@ const chain = snapshot.scopes.chain!;
 const CASES: Case[] = [
   { name: 'chain-720', tool: 'show_forecast_chart', args: {}, width: 720, theme: 'light', expect: [chain.next14.mostLikely, 'Synthetic demo data', snapshot.meta.dataNotice] },
   { name: 'chain-720-hover', tool: 'show_forecast_chart', args: {}, width: 720, theme: 'light', hover: 17, expect: [chain.days[3]!.mostLikely, chain.days[3]!.likelyRange] },
-  { name: 'shop-wickerlamp-pier-720', tool: 'show_forecast_chart', args: { shop: 'Wickerlamp Pier' }, width: 720, theme: 'light', expect: [pier.next14.mostLikely, 'Rota line', 'Brisquell Lantern Tide'] },
+  { name: 'shop-wickerlamp-pier-720', tool: 'show_forecast_chart', args: { shop: 'Wickerlamp Pier' }, width: 720, theme: 'light', expect: [pier.next14.mostLikely, 'Staffing line', 'Brisquell Lantern Tide'] },
   { name: 'shop-closed-days-720', tool: 'show_forecast_chart', args: { shop: 'Oarsend Row' }, width: 720, theme: 'light', expect: [boat.next14.mostLikely, 'Closed'] },
   { name: 'chain-360', tool: 'show_forecast_chart', args: {}, width: 360, theme: 'light', expect: [chain.next14.mostLikely] },
   { name: 'shop-dark-720', tool: 'show_forecast_chart', args: { shop: 'Brassdial Square' }, width: 720, theme: 'dark', expect: [snapshot.scopes['brassdial-square']!.next14.mostLikely] },

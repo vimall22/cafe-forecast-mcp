@@ -94,8 +94,8 @@ export function buildSnapshot(rows: SalesRow[]): Snapshot {
       const l = fits[s]!.lifts[id];
       return { id, name: eventName.get(id)!, liftLabel: l ? change(l.lift) : 'no past run' };
     });
-    const line = weekend ? shop.rota.weekend : shop.rota.weekday;
-    const rotaLabel = `${weekend ? 'weekend' : 'weekday'} rota (staffed for up to ${$(line)})`;
+    const line = weekend ? shop.staffing.weekend : shop.staffing.weekday;
+    const staffingLabel = `${weekend ? 'weekend' : 'weekday'} staffing plan (built for up to ${$(line)} in sales)`;
     if (!f.open) {
       const why = CHAIN.closedDates.includes(date)
         ? `Closed: every shop is closed on ${shortLabel(date)}.`
@@ -103,7 +103,7 @@ export function buildSnapshot(rows: SalesRow[]): Snapshot {
       return {
         date, label: shortLabel(date), weekday, weekend, open: false, events: dayEvents,
         p10: 0, p50: 0, p90: 0, mostLikely: 'Closed', likelyRange: 'Closed', why,
-        rota: { line, lineLabel: $(line), label: rotaLabel, status: 'closed' },
+        staffing: { line, lineLabel: $(line), label: staffingLabel, status: 'closed' },
       };
     }
     const fig = figure(p50[s]![i]!, bt.low, bt.high);
@@ -117,7 +117,7 @@ export function buildSnapshot(rows: SalesRow[]): Snapshot {
     return {
       date, label: shortLabel(date), weekday, weekend, open: true, events: dayEvents, ...fig, why,
       parts: { usualDay: Math.round(fit.usualDay), weekdayIndex: r4(f.weekdayIndex), seasonChange: r4(f.seasonChange), eventLift: r4(f.eventLift) },
-      rota: { line, lineLabel: $(line), label: rotaLabel, status },
+      staffing: { line, lineLabel: $(line), label: staffingLabel, status },
     };
   }
 
@@ -164,7 +164,7 @@ export function buildSnapshot(rows: SalesRow[]): Snapshot {
       recent,
       busiest: { date: busiest.date, label: busiest.label, mostLikely: busiest.mostLikely },
       backtest: bt,
-      rangeRule: `Most likely × ${factor(bt.low)} to × ${factor(bt.high)} for a single day: the 10th and 90th percentiles of actual over forecast in an ${BACKTEST_MORNINGS}-morning backtest (${thousands(bt.samples)} days).`,
+      rangeRule: `Most likely × ${factor(bt.low)} to × ${factor(bt.high)} for a single day: the 10th and 90th percentiles of the actual-to-forecast ratio in an ${BACKTEST_MORNINGS}-morning backtest (${thousands(bt.samples)} days).`,
     };
     if (kind === 'shop') scope.model = shopModel(shops[0]!);
     return scope;
@@ -184,7 +184,7 @@ export function buildSnapshot(rows: SalesRow[]): Snapshot {
         const l = fit.lifts[e.id];
         return { eventId: e.id, name: e.name, kind: e.kind, lift: l ? r4(l.lift) : null, liftLabel: l ? change(l.lift) : 'no past run', pastDays: l ? l.days : 0 };
       }),
-      rota: { weekday: shop.rota.weekday, weekend: shop.rota.weekend, weekdayLabel: $(shop.rota.weekday), weekendLabel: $(shop.rota.weekend) },
+      staffing: { weekday: shop.staffing.weekday, weekend: shop.staffing.weekend, weekdayLabel: $(shop.staffing.weekday), weekendLabel: $(shop.staffing.weekend) },
     };
   }
 
@@ -243,21 +243,21 @@ export function buildSnapshot(rows: SalesRow[]): Snapshot {
   const tight: Alert[] = [];
   SHOPS.forEach((shop) => {
     for (const d of scopes[shop.id]!.days) {
-      if (!d.rota || (d.rota.status !== 'tight' && d.rota.status !== 'could_run_tight')) continue;
+      if (!d.staffing || (d.staffing.status !== 'tight' && d.staffing.status !== 'could_run_tight')) continue;
       const evs = d.events.length ? ` ${d.events.map((e) => `${e.name} (${e.liftLabel})`).join(', ')}.` : '';
       const which = d.weekend ? 'weekend' : 'weekday';
-      if (d.rota.status === 'tight') {
+      if (d.staffing.status === 'tight') {
         tight.push({
           id: '', kind: 'run_tight', severity: 'high', shopId: shop.id, shopName: shop.name, areaId: shop.areaId, date: d.date, dateLabel: d.label,
           title: `${shop.name} is likely to run tight on ${d.label}`,
-          reason: `Most likely ${d.mostLikely} (likely range ${d.likelyRange}) against a ${which} rota staffed for up to ${$(d.rota.line)}.${evs}`,
+          reason: `Most likely ${d.mostLikely} (likely range ${d.likelyRange}) against a ${which} staffing plan built for up to ${$(d.staffing.line)} in sales.${evs}`,
           step: 'Add a person for the busy hours and size the bake and milk order to the most likely figure.',
         });
       } else {
         tight.push({
           id: '', kind: 'run_tight', severity: 'medium', shopId: shop.id, shopName: shop.name, areaId: shop.areaId, date: d.date, dateLabel: d.label,
           title: `${shop.name} could run tight on ${d.label}`,
-          reason: `Most likely ${d.mostLikely}, but the top of the likely range (${$(d.p90)}) is above the ${which} rota of ${$(d.rota.line)}.${evs}`,
+          reason: `Most likely ${d.mostLikely}, but the top of the likely range (${$(d.p90)}) is above the ${which} staffing line of ${$(d.staffing.line)}.${evs}`,
           step: 'Keep one person on call and some extra stock ready.',
         });
       }
@@ -329,10 +329,10 @@ export function buildSnapshot(rows: SalesRow[]): Snapshot {
       method: {
         usualDay: 'Usual day lately: the average of the shop\'s last 28 ordinary days (open, with no event and no college break), with the weekday pattern and season taken out, then put back at the season of those days.',
         weekday: 'Weekday: each weekday\'s share of its own week, averaged over the last 12 complete weeks that had at least 3 ordinary days. A weekday closed in most of those weeks is a closed day.',
-        season: 'Season: the shop\'s average ordinary day by calendar month over the past year, relative to its yearly average, joined smoothly between months. The season change is the season on the day over the season of the usual-day window.',
+        season: 'Season: the shop\'s average ordinary day by calendar month over the past year, relative to its yearly average, joined smoothly between months. The season change is the season value on the day divided by the average season value of the usual-day window.',
         events: 'Event lift: how much each calendar item (an event, or the college\'s breaks) moved the shop the last times it ran, against the 28 nearest ordinary days. An event with no past run adds nothing.',
-        range: `Likely range: the engine was rerun from each of the last ${BACKTEST_MORNINGS} mornings of the history, using only the sales before that morning (the season curve is the full year's), and its forecasts for the next 14 days were compared with what sold. The range is the most likely figure times the 10th and 90th percentiles of actual over forecast, so about 8 days in 10 fell inside it. Totals (the days left this week, 7 and 14 days, areas, the chain) use the percentiles of their own sums, not added daily ranges.`,
-        rota: 'Run tight: a shop-day is likely to run tight when its most likely figure is above the rota line (the sales its standard rota is staffed for), and could run tight when only the top of its likely range is.',
+        range: `Likely range: the engine was rerun from each of the last ${BACKTEST_MORNINGS} mornings of the history, using only the sales before that morning (the season curve is the full year's), and its forecasts for the next 14 days were compared with actual sales (the last mornings have fewer than 14 days left to compare). The range is the most likely figure multiplied by the 10th and 90th percentiles of the actual-to-forecast ratio from that same backtest, so about 8 days in 10 of those past days fell inside it. Totals (the days left this week, 7 and 14 days, areas, the chain) use the percentiles of their own sums, not added daily ranges.`,
+        staffing: 'Run tight: a shop-day is likely to run tight when its most likely figure is above its staffing line (the sales its standard shift schedule is built for), and could run tight when only the top of its likely range is.',
         target: 'Week against target: sales so far this week plus the most likely figure for the days left, against the weekly target. Ahead: even the bottom of the likely range clears it. On track: the most likely figure does. At risk: only the top of the range does. Behind: not even the top does.',
       },
     },

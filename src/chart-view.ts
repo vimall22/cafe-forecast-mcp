@@ -21,19 +21,19 @@ export const VIEW_HTML = `<!DOCTYPE html>
 <style>
 :root {
   --fg: #1d2433; --muted: #5b6475; --grid: #e4e7ee; --accent: #0f766e; --band: rgba(15, 118, 110, 0.16);
-  --actual: #8a93a5; --weekend: rgba(100, 116, 139, 0.08); --rota: #b45309; --tight: #c2410c;
+  --actual: #8a93a5; --weekend: rgba(100, 116, 139, 0.08); --staffing: #b45309; --tight: #c2410c;
   --pill-bg: #eef2f6; --pill-fg: #334155; --card: rgba(100, 116, 139, 0.07); --tip-bg: #ffffff; --tip-border: #d5dae3;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --fg: #e7eaf0; --muted: #a3acbd; --grid: #2c3240; --accent: #2dd4bf; --band: rgba(45, 212, 191, 0.18);
-    --actual: #7d8698; --weekend: rgba(148, 163, 184, 0.09); --rota: #f59e0b; --tight: #fb923c;
+    --actual: #7d8698; --weekend: rgba(148, 163, 184, 0.09); --staffing: #f59e0b; --tight: #fb923c;
     --pill-bg: #232a37; --pill-fg: #cbd5e1; --card: rgba(148, 163, 184, 0.08); --tip-bg: #1a202b; --tip-border: #343c4c;
   }
 }
 :root[data-theme="dark"] {
   --fg: #e7eaf0; --muted: #a3acbd; --grid: #2c3240; --accent: #2dd4bf; --band: rgba(45, 212, 191, 0.18);
-  --actual: #7d8698; --weekend: rgba(148, 163, 184, 0.09); --rota: #f59e0b; --tight: #fb923c;
+  --actual: #7d8698; --weekend: rgba(148, 163, 184, 0.09); --staffing: #f59e0b; --tight: #fb923c;
   --pill-bg: #232a37; --pill-fg: #cbd5e1; --card: rgba(148, 163, 184, 0.08); --tip-bg: #1a202b; --tip-border: #343c4c;
 }
 * { box-sizing: border-box; }
@@ -61,9 +61,9 @@ svg .dot { fill: var(--accent); }
 svg .adot { fill: var(--actual); }
 svg .tight { fill: var(--tight); }
 svg .could { fill: var(--tip-bg); stroke: var(--tight); stroke-width: 2; }
-svg .rota { stroke: var(--rota); stroke-width: 1.5; stroke-dasharray: 4 3; }
+svg .staffing { stroke: var(--staffing); stroke-width: 1.5; stroke-dasharray: 4 3; }
 svg .now { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
-svg .ev { fill: var(--rota); }
+svg .ev { fill: var(--staffing); }
 svg .hit { fill: transparent; cursor: default; outline: none; }
 svg .hit:focus { fill: var(--weekend); }
 svg .sel { fill: var(--weekend); }
@@ -188,7 +188,7 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
       ['<span class="sw" style="background:var(--band)"></span>', d.legend.range],
       ['<span class="sw" style="background:var(--weekend)"></span>', d.legend.weekend]
     ];
-    if (d.rota) items.push(['<span class="sw" style="height:0;border-top:2px dashed var(--rota)"></span>', d.legend.rota + ' (' + d.rota.weekdayLabel + ' weekdays, ' + d.rota.weekendLabel + ' weekends)']);
+    if (d.staffing) items.push(['<span class="sw" style="height:0;border-top:2px dashed var(--staffing)"></span>', d.legend.staffing + ' (' + d.staffing.weekdayLabel + ' weekdays, ' + d.staffing.weekendLabel + ' weekends)']);
     var box = el('legend');
     box.innerHTML = '';
     items.forEach(function (it) {
@@ -211,7 +211,7 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
     cap.textContent = d.title + '. ' + d.notice;
     t.appendChild(cap);
     var head = document.createElement('tr');
-    ['Day', 'Sold', 'Most likely', 'Likely range', 'Notes'].forEach(function (h) { var th = document.createElement('th'); th.textContent = h; head.appendChild(th); });
+    ['Day', 'Actual sales', 'Most likely', 'Likely range', 'Notes'].forEach(function (h) { var th = document.createElement('th'); th.textContent = h; head.appendChild(th); });
     t.appendChild(head);
     function row(cells) {
       var tr = document.createElement('tr');
@@ -221,8 +221,8 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
     d.recent.forEach(function (r) { row([r.label, r.actualLabel, '', '', '']); });
     d.days.forEach(function (day) {
       var notes = day.events.map(function (e) { return e.name; });
-      if (day.rota && day.rota.status === 'tight') notes.push('likely to run tight');
-      if (day.rota && day.rota.status === 'could_run_tight') notes.push('could run tight');
+      if (day.staffing && day.staffing.status === 'tight') notes.push('likely to run tight');
+      if (day.staffing && day.staffing.status === 'could_run_tight') notes.push('could run tight');
       row([day.label, '', day.mostLikely, day.open ? day.likelyRange : '', notes.join(', ')]);
     });
   }
@@ -259,7 +259,7 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
     var n = cols.length, cw = pw / n, split = d.recent.length;
     var max = 0;
     d.recent.forEach(function (r) { if (r.actual > max) max = r.actual; });
-    d.days.forEach(function (day) { if (day.p90 > max) max = day.p90; if (day.rota && day.rota.line > max && day.open) max = day.rota.line; });
+    d.days.forEach(function (day) { if (day.p90 > max) max = day.p90; if (day.staffing && day.staffing.line > max && day.open) max = day.staffing.line; });
     var step = niceStep(max * 1.05 || 1, narrow ? 3 : 4);
     var top = Math.ceil((max * 1.05) / step) * step;
     function x(i) { return m.l + (i + 0.5) * cw; }
@@ -298,11 +298,11 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
       svg.appendChild(node('path', { 'class': 'band', d: path(upper.concat(lower)) + ' Z' }));
     });
 
-    if (d.rota) {
+    if (d.staffing) {
       d.days.forEach(function (day, k) {
-        if (!day.open || !day.rota) return;
+        if (!day.open || !day.staffing) return;
         var x0 = m.l + (split + k) * cw + 1, x1 = x0 + cw - 2;
-        svg.appendChild(node('line', { 'class': 'rota', x1: x0, x2: x1, y1: y(day.rota.line), y2: y(day.rota.line) }));
+        svg.appendChild(node('line', { 'class': 'staffing', x1: x0, x2: x1, y1: y(day.staffing.line), y2: y(day.staffing.line) }));
       });
     }
 
@@ -318,7 +318,7 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
         svg.appendChild(node('text', { x: cx, y: m.t + ph - 6, 'text-anchor': 'middle' }, 'Closed'));
         return;
       }
-      var status = day.rota ? day.rota.status : 'ok';
+      var status = day.staffing ? day.staffing.status : 'ok';
       var cls = status === 'tight' ? 'tight' : status === 'could_run_tight' ? 'could' : 'dot';
       svg.appendChild(node('circle', { 'class': cls, cx: cx, cy: y(day.p50), r: status === 'ok' ? 3.25 : 4 }));
       if (day.events.length) {
@@ -338,7 +338,7 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
     svg.insertBefore(sel, svg.childNodes[1]);
     cols.forEach(function (c, i) {
       var hit = node('rect', { 'class': 'hit', x: m.l + i * cw, y: m.t, width: cw, height: ph, tabindex: i >= split ? 0 : -1 });
-      hit.setAttribute('aria-label', i < split ? c.label + ': sold ' + c.actualLabel : c.label + ': most likely ' + c.mostLikely + (c.open ? ', likely range ' + c.likelyRange : ''));
+      hit.setAttribute('aria-label', i < split ? c.label + ': actual sales ' + c.actualLabel : c.label + ': most likely ' + c.mostLikely + (c.open ? ', likely range ' + c.likelyRange : ''));
       function show() { sel.setAttribute('x', String(m.l + i * cw)); sel.setAttribute('visibility', 'visible'); tip(c, i < split, x(i), cw, W, m.t); }
       function hide() { sel.setAttribute('visibility', 'hidden'); el('tip').hidden = true; }
       hit.addEventListener('mouseenter', show);
@@ -352,13 +352,13 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
   function tip(c, past, cx, cw, W, top) {
     var t = el('tip');
     var html = '<b>' + esc(c.label) + '</b><br>';
-    if (past) html += 'Sold: ' + esc(c.actualLabel);
+    if (past) html += 'Actual sales: ' + esc(c.actualLabel);
     else if (!c.open) html += 'Closed';
     else {
       html += 'Most likely: <b>' + esc(c.mostLikely) + '</b><br><span class="m">Likely range ' + esc(c.likelyRange) + '</span>';
       c.events.forEach(function (e) { html += '<br>' + esc(e.name) + (e.liftLabel ? ' (' + esc(e.liftLabel) + ')' : ''); });
-      if (c.rota && c.rota.status === 'tight') html += '<br><b>Likely to run tight</b> <span class="m">(rota ' + esc(c.rota.lineLabel) + ')</span>';
-      if (c.rota && c.rota.status === 'could_run_tight') html += '<br>Could run tight <span class="m">(rota ' + esc(c.rota.lineLabel) + ')</span>';
+      if (c.staffing && c.staffing.status === 'tight') html += '<br><b>Likely to run tight</b> <span class="m">(staffing line ' + esc(c.staffing.lineLabel) + ')</span>';
+      if (c.staffing && c.staffing.status === 'could_run_tight') html += '<br>Could run tight <span class="m">(staffing line ' + esc(c.staffing.lineLabel) + ')</span>';
     }
     t.innerHTML = html;
     t.hidden = false;

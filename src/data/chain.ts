@@ -2,7 +2,7 @@
 // region, the areas, the shops and the events. Nothing describes a real business.
 //
 // Two kinds of settings live here:
-// - what the business knows (shops, opening days, rota lines, targets, the event
+// - what the business knows (shops, opening days, staffing lines, targets, the event
 //   calendar), which the forecast engine may read;
 // - the generator's hidden "truth" (base sales, weekday shapes, seasons, how
 //   much each event lifts each shop), which the engine never sees. It has to
@@ -55,9 +55,9 @@ export interface ShopConfig {
   name: string;
   areaId: string;
   aliases: string[];
-  /** Known to the business. The standard rota is staffed for sales up to these
+  /** Known to the business. The standard shift schedule (the staffing plan) is built for sales up to these
    *  figures on a weekday and on a weekend day. */
-  rota: { weekday: number; weekend: number };
+  staffing: { weekday: number; weekend: number };
   weeklyTarget: number;
   /** Hidden truth for the generator. A 0 in the week means closed that day. */
   truth: {
@@ -77,62 +77,62 @@ const COMMUTER_WEEK: Week = [1.15, 1.2, 1.2, 1.15, 1.05, 0.6, 0.48];
 export const SHOPS: ShopConfig[] = [
   {
     id: 'wickerlamp-pier', name: 'Wickerlamp Pier', areaId: 'harbor', aliases: ['wickerlamp', 'the pier', 'pier'],
-    rota: { weekday: 2900, weekend: 3600 }, weeklyTarget: 18000,
+    staffing: { weekday: 2900, weekend: 3600 }, weeklyTarget: 18000,
     truth: { base: 2400, week: SEASIDE_WEEK, season: 'seaside', noise: 0.09, weather: 2.5, trendPerYear: 0.04 },
   },
   {
     id: 'tollwhistle-quay', name: 'Tollwhistle Quay', areaId: 'harbor', aliases: ['tollwhistle', 'ferry', 'ferry terminal', 'the quay'],
-    rota: { weekday: 4000, weekend: 2100 }, weeklyTarget: 20000,
+    staffing: { weekday: 4000, weekend: 2100 }, weeklyTarget: 20000,
     truth: { base: 2600, week: COMMUTER_WEEK, season: 'commuter', noise: 0.08, weather: 1, trendPerYear: 0.02 },
   },
   {
     id: 'saltwhorl-yard', name: 'Saltwhorl Yard', areaId: 'harbor', aliases: ['saltwhorl', 'salt yard'],
-    rota: { weekday: 2600, weekend: 3700 }, weeklyTarget: 16500,
+    staffing: { weekday: 2600, weekend: 3700 }, weeklyTarget: 16500,
     truth: { base: 2100, week: [0.85, 0.85, 0.9, 0.95, 1.05, 1.45, 1.4], season: 'seaside', noise: 0.1, weather: 1.8, trendPerYear: 0.03 },
   },
   {
     id: 'oarsend-row', name: 'Oarsend Row', areaId: 'harbor', aliases: ['oarsend', 'boatshed', 'boat shed'],
-    rota: { weekday: 2400, weekend: 3000 }, weeklyTarget: 11500,
+    staffing: { weekday: 2400, weekend: 3000 }, weeklyTarget: 11500,
     truth: { base: 1700, week: [0, 0.85, 0.9, 0.95, 1.1, 1.4, 1.35], season: 'seaside', noise: 0.11, weather: 2.2, trendPerYear: 0.0 },
   },
   {
     id: 'brassdial-square', name: 'Brassdial Square', areaId: 'old-town', aliases: ['brassdial', 'clock tower', 'the square'],
-    rota: { weekday: 3900, weekend: 4900 }, weeklyTarget: 21000,
+    staffing: { weekday: 3900, weekend: 4900 }, weeklyTarget: 21000,
     truth: { base: 2800, week: [0.9, 0.9, 0.95, 0.95, 1.05, 1.4, 1.0], season: 'town', noise: 0.08, weather: 1, trendPerYear: 0.03 },
   },
   {
     id: 'ledgerhall-row', name: 'Ledgerhall Row', areaId: 'old-town', aliases: ['ledgerhall', 'offices'],
-    rota: { weekday: 3500, weekend: 1600 }, weeklyTarget: 15900,
+    staffing: { weekday: 3500, weekend: 1600 }, weeklyTarget: 15900,
     truth: { base: 2500, week: [1.1, 1.15, 1.15, 1.1, 1.0, 0.5, 0], season: 'commuter', noise: 0.08, weather: 0.8, trendPerYear: 0.02 },
   },
   {
     id: 'vatterly-arches', name: 'Vatterly Arches', areaId: 'old-town', aliases: ['vatterly', 'arches'],
-    rota: { weekday: 2800, weekend: 3000 }, weeklyTarget: 15000,
+    staffing: { weekday: 2800, weekend: 3000 }, weeklyTarget: 15000,
     truth: { base: 2000, week: [0.95, 0.95, 1.0, 1.0, 1.1, 1.25, 1.05], season: 'town', noise: 0.09, weather: 1, trendPerYear: 0.05 },
   },
   {
     id: 'shuttleby-lane', name: 'Shuttleby Lane', areaId: 'old-town', aliases: ['shuttleby'],
-    rota: { weekday: 2000, weekend: 2500 }, weeklyTarget: 11600,
+    staffing: { weekday: 2000, weekend: 2500 }, weeklyTarget: 11600,
     truth: { base: 1600, week: [0.9, 0.9, 0.9, 0.95, 1.0, 1.3, 1.2], season: 'town', noise: 0.1, weather: 1, trendPerYear: -0.05 },
   },
   {
     id: 'scholmere-green', name: 'Scholmere Green', areaId: 'uplands', aliases: ['scholmere', 'college', 'campus', 'the green'],
-    rota: { weekday: 3200, weekend: 1400 }, weeklyTarget: 13800,
+    staffing: { weekday: 3200, weekend: 1400 }, weeklyTarget: 13800,
     truth: { base: 2200, week: [1.15, 1.2, 1.2, 1.15, 0.95, 0.45, 0], season: 'commuter', noise: 0.1, weather: 0.8, trendPerYear: 0.03 },
   },
   {
     id: 'railwhistle-halt', name: 'Railwhistle Halt', areaId: 'uplands', aliases: ['railwhistle', 'station', 'the station', 'train station'],
-    rota: { weekday: 3600, weekend: 1900 }, weeklyTarget: 16000,
+    staffing: { weekday: 3600, weekend: 1900 }, weeklyTarget: 16000,
     truth: { base: 2300, week: COMMUTER_WEEK, season: 'commuter', noise: 0.09, weather: 1, trendPerYear: 0.02 },
   },
   {
     id: 'pippinfold-rise', name: 'Pippinfold Rise', areaId: 'uplands', aliases: ['pippinfold', 'orchard'],
-    rota: { weekday: 2100, weekend: 2700 }, weeklyTarget: 11100,
+    staffing: { weekday: 2100, weekend: 2700 }, weeklyTarget: 11100,
     truth: { base: 1500, week: [0.9, 0.9, 0.9, 0.95, 1.0, 1.3, 1.2], season: 'town', noise: 0.11, weather: 1, trendPerYear: 0.04 },
   },
   {
     id: 'emberkiln-hill', name: 'Emberkiln Hill', areaId: 'uplands', aliases: ['emberkiln', 'kiln'],
-    rota: { weekday: 2700, weekend: 3400 }, weeklyTarget: 14500,
+    staffing: { weekday: 2700, weekend: 3400 }, weeklyTarget: 14500,
     truth: { base: 1900, week: [0.9, 0.95, 0.95, 1.0, 1.1, 1.35, 1.15], season: 'town', noise: 0.09, weather: 1, trendPerYear: 0.06 },
   },
 ];

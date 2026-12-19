@@ -109,13 +109,13 @@ describe('every figure in the snapshot follows the stated rules', () => {
     }
   });
 
-  it('there is a run-tight alert for exactly the shop-days above their rota line', () => {
+  it('there is a run-tight alert for exactly the shop-days above their staffing line', () => {
     const expected: string[] = [];
     for (const id of shops) {
       for (const d of snap.scopes[id]!.days) {
-        if (!d.open || !d.rota) continue;
-        if (d.p50 > d.rota.line) expected.push(`${id} ${d.date} high`);
-        else if (d.p90 > d.rota.line) expected.push(`${id} ${d.date} medium`);
+        if (!d.open || !d.staffing) continue;
+        if (d.p50 > d.staffing.line) expected.push(`${id} ${d.date} high`);
+        else if (d.p90 > d.staffing.line) expected.push(`${id} ${d.date} medium`);
       }
     }
     const got = snap.alerts.filter((a) => a.kind === 'run_tight').map((a) => `${a.shopId} ${a.date} ${a.severity}`);

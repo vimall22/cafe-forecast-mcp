@@ -33,8 +33,8 @@ export interface ForecastDay extends Figure {
   why: string;
   /** Shop scopes only: the engine's parts for this day. */
   parts?: { usualDay: number; weekdayIndex: number; seasonChange: number; eventLift: number };
-  /** Shop scopes only: the rota line that day and whether the forecast goes above it. */
-  rota?: { line: number; lineLabel: string; label: string; status: 'tight' | 'could_run_tight' | 'ok' | 'closed' };
+  /** Shop scopes only: the staffing line that day and whether the forecast goes above it. */
+  staffing?: { line: number; lineLabel: string; label: string; status: 'tight' | 'could_run_tight' | 'ok' | 'closed' };
 }
 
 export interface RecentDay {
@@ -73,7 +73,7 @@ export interface ShopModel {
   /** Season values Jan..Dec relative to the shop's yearly average. */
   season: number[];
   lifts: { eventId: string; name: string; kind: 'event' | 'break'; lift: number | null; liftLabel: string; pastDays: number }[];
-  rota: { weekday: number; weekend: number; weekdayLabel: string; weekendLabel: string };
+  staffing: { weekday: number; weekend: number; weekdayLabel: string; weekendLabel: string };
 }
 
 export interface Scope {
@@ -162,7 +162,7 @@ export interface Snapshot {
     forecastVersion: string;
     dataNotice: string;
     generatedBy: string;
-    method: Record<'usualDay' | 'weekday' | 'season' | 'events' | 'range' | 'rota' | 'target', string>;
+    method: Record<'usualDay' | 'weekday' | 'season' | 'events' | 'range' | 'staffing' | 'target', string>;
   };
   areas: { id: string; name: string; aliases: string[]; shopIds: string[] }[];
   shops: { id: string; name: string; areaId: string; areaName: string; aliases: string[] }[];

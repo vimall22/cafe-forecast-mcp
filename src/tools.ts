@@ -1,5 +1,5 @@
 // The five tools as pure functions over the snapshot: input in, { text, structured }
-// out. They choose and word figures; they never compute one. Every figure and
+// out. They select and format figures; they never compute one. Every figure and
 // display string comes from data/snapshot.json.
 
 import { matchDay, matchName, type Target } from './match.js';
@@ -45,8 +45,8 @@ function describe(sc: Scope): string {
 function dayLine(d: ForecastDay): string {
   if (!d.open) return `- ${d.label}: Closed`;
   const events = d.events.map((e) => (e.liftLabel ? `${e.name} (${e.liftLabel})` : e.name));
-  const rota = d.rota?.status === 'tight' ? `likely to run tight (rota ${d.rota.lineLabel})` : d.rota?.status === 'could_run_tight' ? `could run tight (rota ${d.rota.lineLabel})` : '';
-  return `- ${d.label}: ${d.mostLikely} (${d.likelyRange})${[...events, rota].filter(Boolean).map((x) => `, ${x}`).join('')}`;
+  const staffing = d.staffing?.status === 'tight' ? `likely to run tight (staffing line ${d.staffing.lineLabel})` : d.staffing?.status === 'could_run_tight' ? `could run tight (staffing line ${d.staffing.lineLabel})` : '';
+  return `- ${d.label}: ${d.mostLikely} (${d.likelyRange})${[...events, staffing].filter(Boolean).map((x) => `, ${x}`).join('')}`;
 }
 
 // 1. Overview ---------------------------------------------------------------------
@@ -61,7 +61,7 @@ export function overview(): ToolAnswer {
     `${snapshot.meta.chain}: ${chain.shopIds.length} coffee shops in ${snapshot.meta.region} (synthetic demo data).`,
     o.headline,
     `Today, ${today.label}: most likely ${today.mostLikely} for the chain (likely range ${today.likelyRange}).`,
-    `Next 7 days (${chain.next7.label}): most likely ${chain.next7.mostLikely} (likely range ${chain.next7.likelyRange}), ${chain.changeVsLast7} on the last 7 days (${chain.last7.actualLabel} sold).`,
+    `Next 7 days (${chain.next7.label}): most likely ${chain.next7.mostLikely} (likely range ${chain.next7.likelyRange}), ${chain.changeVsLast7} on the last 7 days (actual sales ${chain.last7.actualLabel}).`,
     `This week (${snapshot.week.label}): ${week.line}`,
     o.shopsLine,
     `Alerts: ${o.alertsLine}`,
@@ -109,7 +109,7 @@ export function shopForecast(input: { shop?: string; day?: string }): ToolAnswer
       `${sc.name} on ${day.label} (synthetic demo data): ${day.open ? `most likely ${day.mostLikely}, likely range ${day.likelyRange}.` : 'closed.'}`,
       ...(d.note ? [d.note] : []),
       `How: ${day.why}`,
-      ...(day.rota && day.open ? [`Against the ${day.rota.label}: ${day.rota.status === 'tight' ? 'likely to run tight' : day.rota.status === 'could_run_tight' ? 'could run tight if the day comes in high' : 'inside the rota'}.`] : []),
+      ...(day.staffing && day.open ? [`Against the ${day.staffing.label}: ${day.staffing.status === 'tight' ? 'likely to run tight' : day.staffing.status === 'could_run_tight' ? 'could run tight if the day comes in high' : 'within the plan'}.`] : []),
       ...(day.events.length ? [`On the calendar: ${day.events.map((e) => (e.liftLabel ? `${e.name} (${e.liftLabel} at this shop the last time)` : e.name)).join(', ')}.`] : []),
       ...(members.length ? ['By shop:', ...members.map((m) => {
         const md = m.days.find((x) => x.date === d.date)!;
@@ -132,15 +132,15 @@ export function shopForecast(input: { shop?: string; day?: string }): ToolAnswer
   const m = sc.model;
   const lines = [
     `${sc.name}, ${describe(sc)}: the next 14 days (synthetic demo data).`,
-    `Next 7 days (${sc.next7.label}): most likely ${sc.next7.mostLikely} (likely range ${sc.next7.likelyRange}), ${sc.changeVsLast7} on the last 7 days (${sc.last7.actualLabel} sold).`,
+    `Next 7 days (${sc.next7.label}): most likely ${sc.next7.mostLikely} (likely range ${sc.next7.likelyRange}), ${sc.changeVsLast7} on the last 7 days (actual sales ${sc.last7.actualLabel}).`,
     `Next 14 days (${sc.next14.label}): most likely ${sc.next14.mostLikely} (likely range ${sc.next14.likelyRange}).`,
     `Busiest day: ${sc.busiest.label} at ${sc.busiest.mostLikely}.`,
     'Day by day, most likely (likely range):',
     ...sc.days.map(dayLine),
     ...(members.length ? ['Next 7 days by shop:', ...members.map((x) => `- ${x.name}: ${x.next7.mostLikely} (${x.next7.likelyRange})`)] : []),
     ...(m ? [
-      `How it is built: a usual day lately is ${m.usualDayLabel} (the last ${m.window.days} ordinary days, ${m.window.label}); weekday pattern ${m.weekday.map((w) => `${w.day.slice(0, 3)} ${w.label}`).join(', ')}; ${m.lifts.length ? `calendar lifts ${m.lifts.map((l) => `${l.name} ${l.liftLabel}${l.pastDays ? ` from ${l.pastDays} past ${l.pastDays === 1 ? 'day' : 'days'}` : ''}`).join(', ')}` : 'no calendar events'}. Rota lines: weekday ${m.rota.weekdayLabel}, weekend ${m.rota.weekendLabel}.`,
-      'Ask with a day (for example "Saturday") for the full working of that day.',
+      `How it is built: a usual day lately is ${m.usualDayLabel} (the last ${m.window.days} ordinary days, ${m.window.label}); weekday pattern ${m.weekday.map((w) => `${w.day.slice(0, 3)} ${w.label}`).join(', ')}; ${m.lifts.length ? `calendar lifts ${m.lifts.map((l) => `${l.name} ${l.liftLabel}${l.pastDays ? ` from ${l.pastDays} past ${l.pastDays === 1 ? 'day' : 'days'}` : ''}`).join(', ')}` : 'no calendar events'}. Staffing lines: weekday ${m.staffing.weekdayLabel}, weekend ${m.staffing.weekendLabel}.`,
+      'Ask with a day (for example "Saturday") for the full calculation of that day.',
     ] : []),
     `Range: ${sc.rangeRule}`,
     footer(),
@@ -188,7 +188,7 @@ export function listAlerts(input: { shop?: string; day?: string; kind?: AlertKin
     ...(d.note ? [d.note] : []),
     ...alerts.map((a) => `- ${a.id} [${a.severity}] ${a.title}. ${a.reason} Step: ${a.step}`),
     ...(d.date && kind !== 'run_tight' ? ['Week target alerts have no single day; ask without a day to see them.'] : []),
-    'Rule: likely to run tight means the most likely figure is above the rota line; could run tight means only the top of the likely range is. Decisions are made by the shop managers, not here: this connector cannot change anything.',
+    'Rule: likely to run tight means the most likely figure is above the staffing line (the sales the standard shift schedule is built for); could run tight means only the top of the likely range is. Decisions are made by the shop managers, not here: this connector cannot change anything.',
     footer(),
   ];
   return {
@@ -216,7 +216,7 @@ export function weekVsTarget(input: { shop?: string }): ToolAnswer {
   const lines = [
     `${sc.name}, week of ${w.label} (synthetic demo data).`,
     sc.line,
-    `Sold so far (${w.soldDays}): ${sc.soldSoFarLabel}. Most likely for the days left (${w.restDays}): ${sc.restMostLikelyLabel}.`,
+    `Sales so far (${w.soldDays}): ${sc.soldSoFarLabel}. Most likely for the remaining days (${w.restDays}): ${sc.restMostLikelyLabel}.`,
     ...(areas.length ? ['By area:', ...areas.map(row)] : []),
     ...(shops.length ? ['By shop:', ...shops.map(row)] : []),
     `Rule: ${snapshot.meta.method.target}`,
@@ -242,13 +242,13 @@ export function chart(input: { shop?: string }): ToolAnswer {
   const r = resolve(input.shop);
   if (!r.ok) return r.answer;
   const sc = scopeOf(r.target);
-  const tight = sc.days.filter((d) => d.rota?.status === 'tight').map((d) => d.label);
-  const could = sc.days.filter((d) => d.rota?.status === 'could_run_tight').map((d) => d.label);
+  const tight = sc.days.filter((d) => d.staffing?.status === 'tight').map((d) => d.label);
+  const could = sc.days.filter((d) => d.staffing?.status === 'could_run_tight').map((d) => d.label);
   const structured = {
     ...base(),
     view: CHART_VIEW_ID,
     title: `${sc.name}: the next 14 days`,
-    subtitle: `Most likely sales per day with the likely range, after the last 14 days as sold. ${snapshot.meta.chain}, ${snapshot.meta.region}.`,
+    subtitle: `Most likely sales per day with the likely range, after the last 14 days of actual sales. ${snapshot.meta.chain}, ${snapshot.meta.region}.`,
     currencySymbol: snapshot.meta.currencySymbol,
     scope: { id: sc.id, kind: sc.kind, name: sc.name },
     total: sc.next14,
@@ -259,16 +259,19 @@ export function chart(input: { shop?: string }): ToolAnswer {
       date: d.date, label: d.label, weekday: d.weekday, weekend: d.weekend, open: d.open,
       p10: d.p10, p50: d.p50, p90: d.p90, mostLikely: d.mostLikely, likelyRange: d.likelyRange,
       events: d.events,
-      ...(d.rota ? { rota: d.rota } : {}),
+      ...(d.staffing ? { staffing: d.staffing } : {}),
     })),
-    rota: sc.model ? sc.model.rota : null,
-    legend: { actual: 'Sold', mostLikely: 'Most likely', range: 'Likely range (8 days in 10)', rota: 'Rota line', weekend: 'Weekend' },
+    staffing: sc.model ? sc.model.staffing : null,
+    legend: { actual: 'Actual sales', mostLikely: 'Most likely', range: 'Likely range (8 days in 10)', staffing: 'Staffing line', weekend: 'Weekend' },
   };
   const text = [
     `Chart: ${sc.name}, the next 14 days (synthetic demo data).`,
     `Next 14 days: most likely ${sc.next14.mostLikely} (likely range ${sc.next14.likelyRange}). Busiest day: ${sc.busiest.label} at ${sc.busiest.mostLikely}.`,
     ...(tight.length ? [`Likely to run tight: ${tight.join(', ')}.`] : []),
     ...(could.length ? [`Could run tight: ${could.join(', ')}.`] : []),
+    ...(sc.model ? [`Staffing line: ${sc.model.staffing.weekdayLabel} on weekdays, ${sc.model.staffing.weekendLabel} on weekends.`] : []),
+    `Last 14 days, actual sales: ${sc.recent.map((r) => `${r.label} ${r.actualLabel}`).join(', ')}.`,
+    'Next 14 days, most likely (likely range):',
     ...sc.days.map(dayLine),
     footer(),
   ].join('\n');
