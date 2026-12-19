@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Client } from '@modelcontextprotocol/client';
 import { VIEW_URI } from '../src/chart-view.js';
+import { ALLOWED_ORIGINS } from '../src/endpoint.js';
 import { snapshot } from '../src/snapshot.js';
 import { chart, listAlerts, overview, shopForecast, weekVsTarget } from '../src/tools.js';
 import { connectClient, inProcessFetch, IN_PROCESS_URL, root } from './helpers.js';
@@ -65,7 +66,9 @@ describe('nothing can change', () => {
       expect(code, f).not.toMatch(/node:fs|node:net|node:http|writeFile|appendFile|createWriteStream|unlink|XMLHttpRequest|WebSocket|process\.env|child_process|\beval\(/);
       // The only fetch is the Vercel handler's own method; nothing calls out.
       expect(code, f).not.toMatch(/(?<![.\w])fetch\((?!request: Request\))|globalThis\.fetch/);
-      expect((code.match(/https?:\/\/[^\s'"<>)]+/g) ?? []).filter((u) => u !== 'http://www.w3.org/2000/svg'), f).toEqual([]);
+      // The only URLs are the SVG namespace and the Origin allowlist, which are compared, never fetched.
+      const urls = (code.match(/https?:\/\/[^\s'"<>)]+/g) ?? []).map((u) => u.replace(/[.,;:]+$/, ''));
+      expect(urls.filter((u) => u !== 'http://www.w3.org/2000/svg' && !ALLOWED_ORIGINS.includes(u)), f).toEqual([]);
     }
   });
 });

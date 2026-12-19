@@ -2,7 +2,7 @@
 // the endpoint itself and through the Vercel Function's default export.
 import { describe, expect, it } from 'vitest';
 import vercel from '../api/mcp.js';
-import { ALLOWED_ORIGIN_HOSTS, createEndpoint, MAX_BATCH_MESSAGES, MAX_REQUEST_BYTES } from '../src/endpoint.js';
+import { ALLOWED_ORIGINS, createEndpoint, MAX_BATCH_MESSAGES, MAX_REQUEST_BYTES, originAllowed } from '../src/endpoint.js';
 import { connectClient, IN_PROCESS_URL } from './helpers.js';
 
 const HEADERS = { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-11-25' };
@@ -37,16 +37,31 @@ describe('request sizes from a real client', () => {
 
 describe('Origin', () => {
   const endpoint = createEndpoint();
-  it('passes requests with no Origin, the endpoint\'s own origin, and Claude\'s web apps', async () => {
-    expect((await endpoint.fetch(post(TOOLS_LIST))).status).toBe(200);
-    expect((await endpoint.fetch(post(TOOLS_LIST, { origin: new URL(IN_PROCESS_URL).origin }))).status).toBe(200);
-    for (const host of ALLOWED_ORIGIN_HOSTS) expect((await endpoint.fetch(post(TOOLS_LIST, { origin: `https://${host}` }))).status).toBe(200);
+  const own = new URL(IN_PROCESS_URL).origin;
+  const REFUSED = [
+    '', 'null', 'not a url', 'https://evil.example', 'http://claude.ai', 'https://claude.ai:8443', 'https://sub.claude.ai',
+    'https://claude.ai.evil.example', 'https://claude.ai/', 'https://user@claude.ai', 'HTTPS://CLAUDE.AI', 'https://claude.ai:443',
+    'https://claude.ai, https://evil.example', `${own}:8080`, own.replace('http:', 'https:'),
+  ];
+
+  it('the rule: no header passes; only exact allowed origins pass when present', () => {
+    expect(originAllowed(null, own)).toBe(true);
+    expect(originAllowed(own, own)).toBe(true);
+    for (const o of ALLOWED_ORIGINS) expect(originAllowed(o, own), o).toBe(true);
+    for (const o of REFUSED) expect(originAllowed(o, own), JSON.stringify(o)).toBe(false);
   });
 
-  it('refuses any other Origin with 403, including the opaque "null" origin', async () => {
-    for (const origin of ['https://evil.example', 'http://localhost:5173', 'null', 'https://claude.ai.evil.example']) {
+  it("passes requests with no Origin, the endpoint's own origin, and Claude's web apps", async () => {
+    expect((await endpoint.fetch(post(TOOLS_LIST))).status).toBe(200);
+    expect((await endpoint.fetch(post(TOOLS_LIST, { origin: own }))).status).toBe(200);
+    for (const origin of ALLOWED_ORIGINS) expect((await endpoint.fetch(post(TOOLS_LIST, { origin }))).status, origin).toBe(200);
+  });
+
+  it('refuses an empty, malformed, opaque or unlisted Origin with 403', async () => {
+    for (const origin of REFUSED) {
       const res = await endpoint.fetch(post(TOOLS_LIST, { origin }));
-      expect(res.status, origin).toBe(403);
+      expect(res.status, JSON.stringify(origin)).toBe(403);
+      expect((await res.json()).error.message).toBe('Forbidden: this Origin is not allowed');
     }
   });
 
@@ -95,6 +110,8 @@ describe('the Vercel Function', () => {
     const url = 'https://cafe-forecast.example/api/mcp';
     expect((await vercel.fetch(post(TOOLS_LIST, {}, url))).status).toBe(200);
     expect((await vercel.fetch(post(TOOLS_LIST, { origin: 'https://evil.example' }, url))).status).toBe(403);
+    expect((await vercel.fetch(post(TOOLS_LIST, { origin: 'https://cafe-forecast.example' }, url))).status).toBe(200);
+    expect((await vercel.fetch(post(TOOLS_LIST, { origin: '' }, url))).status).toBe(403);
     expect((await vercel.fetch(post(' '.repeat(MAX_REQUEST_BYTES + 1), {}, url))).status).toBe(413);
     expect((await vercel.fetch(new Request(url))).status).toBe(405);
   });

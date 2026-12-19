@@ -3,24 +3,40 @@
 // server both use it.
 //
 // 1. Origin. Requests with no Origin header (every non-browser MCP client)
-//    pass. A browser Origin must be this endpoint's own host or one of Claude's
-//    web apps; anything else gets 403. Responses carry no CORS headers, so no
-//    other site can read them from a browser either way.
-// 2. Size. A request body over 64 KB gets 413 before it is parsed. A full
-//    client session measures under 1 KB per request (test/endpoint.test.ts).
+//    pass. A present Origin must be a well-formed origin (scheme, host and
+//    port, exactly as a browser sends it) and on the allowlist: this endpoint's
+//    own origin, https://claude.ai or https://claude.com. Anything else,
+//    including an empty, malformed or opaque ("null") value, gets 403.
+//    Responses carry no CORS headers, so no other site can read them anyway.
+// 2. Size. A POST body over 64 KB (65,536 bytes) gets 413 before it is parsed.
+//    The largest request in a full SDK client session measured 351 bytes;
+//    test/endpoint.test.ts asserts every request in a session stays under 2 KB.
 // 3. Batches. A JSON-RPC batch of more than 10 messages gets 400. Current MCP
 //    clients do not batch; the 2025-03-26 protocol allowed it.
 
-import { originValidationResponse } from '@modelcontextprotocol/server';
 import { createHandler } from './server.js';
 
 export const MAX_REQUEST_BYTES = 64 * 1024;
 export const MAX_BATCH_MESSAGES = 10;
-/** Browser origins allowed besides the endpoint's own host, in case a host relays one. */
-export const ALLOWED_ORIGIN_HOSTS = ['claude.ai', 'claude.com'];
+/** Browser origins allowed besides the endpoint's own origin, in case a Claude host relays one. */
+export const ALLOWED_ORIGINS = ['https://claude.ai', 'https://claude.com'];
 
-function jsonRpcError(status: number, message: string): Response {
-  return new Response(JSON.stringify({ jsonrpc: '2.0', error: { code: -32600, message }, id: null }), {
+/**
+ * The Origin rule. No header passes. A present header must parse as a URL whose
+ * serialized origin is exactly the header (so no path, trailing slash, user
+ * info, default port or odd casing) and be the endpoint's own origin or on
+ * ALLOWED_ORIGINS. An empty, malformed or opaque value fails.
+ */
+export function originAllowed(header: string | null, endpointOrigin: string): boolean {
+  if (header === null) return true;
+  let parsed: URL;
+  try { parsed = new URL(header); } catch { return false; }
+  if (parsed.origin === 'null' || parsed.origin !== header) return false;
+  return header === endpointOrigin || ALLOWED_ORIGINS.includes(header);
+}
+
+function jsonRpcError(status: number, message: string, code = -32600): Response {
+  return new Response(JSON.stringify({ jsonrpc: '2.0', error: { code, message }, id: null }), {
     status,
     headers: { 'content-type': 'application/json' },
   });
@@ -58,9 +74,9 @@ export function createEndpoint(): Endpoint {
   const handler = createHandler({ maxRequestBodySize: MAX_REQUEST_BYTES });
   return {
     async fetch(request: Request): Promise<Response> {
-      const own = new URL(request.url).hostname;
-      const refused = originValidationResponse(request, [own, ...ALLOWED_ORIGIN_HOSTS]);
-      if (refused) return refused;
+      if (!originAllowed(request.headers.get('origin'), new URL(request.url).origin)) {
+        return jsonRpcError(403, 'Forbidden: this Origin is not allowed', -32000);
+      }
       if (request.method !== 'POST') return handler.fetch(request);
 
       const body = await readBounded(request, MAX_REQUEST_BYTES);
