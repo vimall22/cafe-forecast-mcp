@@ -150,6 +150,12 @@ The local server binds to 127.0.0.1 and checks the `Host` and `Origin` headers. 
 
 It runs as one Vercel Function. Import the repository into Vercel with the **Other** framework preset, no build command and no environment variables. `api/mcp.ts` serves the endpoint, `vercel.json` rewrites `/mcp` to it and bundles the snapshot with the function, and `public/index.html` is a short page at `/` that shows the endpoint URL. The endpoint is `https://<your-project>.vercel.app/mcp`.
 
+Then run the same round trips against it:
+
+```bash
+MCP_URL=https://<your-project>.vercel.app/mcp npx vitest run test/mcp-roundtrip.test.ts
+```
+
 ## What it does not do
 
 - **No sign-in.** Anyone with the URL can read what the tools return. That is fine only because every figure is invented. A connector over real data needs sign-in (OAuth) first, and each person scoped to their own shops.

@@ -123,3 +123,23 @@ describe('over real HTTP against the local server', () => {
     expect(status).toBe(403);
   });
 });
+
+// After a deploy: MCP_URL=https://<project>.vercel.app/mcp npx vitest run test/mcp-roundtrip.test.ts
+const LIVE = process.env.MCP_URL;
+describe.runIf(Boolean(LIVE))('against a live endpoint (MCP_URL)', () => {
+  for (const [mode, version] of [['auto', '2026-07-28'], ['legacy', '2025-11-25']] as const) {
+    it(`SDK client (${mode}, ${version}): every tool answers`, async () => {
+      const client = await connectClient(LIVE!, mode);
+      try {
+        expect(client.getNegotiatedProtocolVersion()).toBe(version);
+        await exercise(client);
+      } finally {
+        await client.close();
+      }
+    });
+  }
+
+  it('GET on the endpoint answers 405', async () => {
+    expect((await fetch(LIVE!)).status).toBe(405);
+  });
+});

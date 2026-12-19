@@ -18,6 +18,7 @@ A read-only MCP server with one MCP App chart, over a synthetic snapshot of an i
 - `npm run data`: regenerate `data/sales.csv` and `data/snapshot.json`
 - `npm run dev`: local endpoint at http://127.0.0.1:3330/mcp
 - `npm run test:view`: the chart in headless Chrome (needs `CHROME` and `PLAYWRIGHT_CORE`)
+- `MCP_URL=<live endpoint> npx vitest run test/mcp-roundtrip.test.ts`: the round trips against a deployed endpoint
 
 ## Deploy
 
