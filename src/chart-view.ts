@@ -339,7 +339,7 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
     cols.forEach(function (c, i) {
       var hit = node('rect', { 'class': 'hit', x: m.l + i * cw, y: m.t, width: cw, height: ph, tabindex: i >= split ? 0 : -1 });
       hit.setAttribute('aria-label', i < split ? c.label + ': sold ' + c.actualLabel : c.label + ': most likely ' + c.mostLikely + (c.open ? ', likely range ' + c.likelyRange : ''));
-      function show() { sel.setAttribute('x', String(m.l + i * cw)); sel.setAttribute('visibility', 'visible'); tip(c, i < split, x(i), W); }
+      function show() { sel.setAttribute('x', String(m.l + i * cw)); sel.setAttribute('visibility', 'visible'); tip(c, i < split, x(i), cw, W, m.t); }
       function hide() { sel.setAttribute('visibility', 'hidden'); el('tip').hidden = true; }
       hit.addEventListener('mouseenter', show);
       hit.addEventListener('focus', show);
@@ -349,7 +349,7 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
     });
   }
 
-  function tip(c, past, cx, W) {
+  function tip(c, past, cx, cw, W, top) {
     var t = el('tip');
     var html = '<b>' + esc(c.label) + '</b><br>';
     if (past) html += 'Sold: ' + esc(c.actualLabel);
@@ -362,10 +362,11 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
     }
     t.innerHTML = html;
     t.hidden = false;
+    // Beside the hovered day, never on top of it.
     var w = t.offsetWidth;
-    var left = Math.min(Math.max(4, cx - w / 2), W - w - 4);
-    t.style.left = left + 'px';
-    t.style.top = '8px';
+    var left = cx < W / 2 ? cx + cw / 2 + 8 : cx - cw / 2 - 8 - w;
+    t.style.left = Math.min(Math.max(4, left), W - w - 4) + 'px';
+    t.style.top = top + 'px';
   }
 
   function esc(s) {
