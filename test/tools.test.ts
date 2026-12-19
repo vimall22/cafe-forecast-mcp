@@ -103,7 +103,7 @@ describe('get_shop_forecast', () => {
     const fri = days.find((d) => d.weekday === 'Friday')!;
     const cases: [string, string][] = [
       ['today', days[0]!.date], ['tomorrow', days[1]!.date], ['friday', fri.date], ['Fri', fri.date],
-      [days[3]!.label, days[3]!.date], [days[3]!.date, days[3]!.date], ['17th October', '2026-10-17'], ['Oct 24', '2026-10-24'],
+      [days[3]!.label, days[3]!.date], [days[3]!.date, days[3]!.date], ['17th October', '2026-10-17'], ['Oct 24', '2026-10-24'], ['the 24th', '2026-10-24'], ['Saturday the 24th', '2026-10-24'],
     ];
     for (const [input, date] of cases) {
       const a = shopForecast({ shop: 'Wickerlamp Pier', day: input });

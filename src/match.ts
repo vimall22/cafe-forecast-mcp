@@ -102,6 +102,7 @@ const WEEKDAY_WORDS: Record<string, number> = {
   mon: 0, monday: 0, tue: 1, tues: 1, tuesday: 1, wed: 2, weds: 2, wednesday: 2, thu: 3, thur: 3, thurs: 3, thursday: 3,
   fri: 4, friday: 4, sat: 5, saturday: 5, sun: 6, sunday: 6,
 };
+const FILLER = new Set(['the', 'on', 'of', 'this', 'day']);
 const MONTH_WORDS: Record<string, number> = {
   jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
   aug: 8, august: 8, sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
@@ -136,7 +137,7 @@ export function matchDay(input: string, days: { date: string; label: string; wee
     year = Number(iso[1]); month = Number(iso[2]); day = Number(iso[3]);
   } else {
     for (const tok of t.split(' ')) {
-      if (WEEKDAY_WORDS[tok] !== undefined) continue;
+      if (WEEKDAY_WORDS[tok] !== undefined || FILLER.has(tok)) continue;
       if (MONTH_WORDS[tok] !== undefined && month === undefined) { month = MONTH_WORDS[tok]; continue; }
       if (/^\d{4}$/.test(tok) && year === undefined) { year = Number(tok); continue; }
       if (/^\d{1,2}$/.test(tok) && day === undefined) { day = Number(tok); continue; }
