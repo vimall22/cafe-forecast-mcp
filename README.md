@@ -1,6 +1,6 @@
 # cafe-forecast-mcp
 
-A read-only [MCP](https://modelcontextprotocol.io) server that answers forecast questions about **Larkspindle Coffee**, an invented chain of 12 coffee shops, and draws an interactive forecast chart right inside the chat. Ask "Which shops are likely to run tight on Saturday?" (projected sales above what their standard shift schedule is built for) and get the answer, the reason, and a suggested step, with the figures to back it.
+A read-only [MCP](https://modelcontextprotocol.io) server that answers forecast questions about **Larkspindle Coffee**, an invented chain of 12 coffee shops. In hosts that support MCP Apps, it also draws an interactive forecast chart inside the chat; other hosts get the same figures as text. Ask "Which shops are likely to run tight on Saturday?" (projected sales above what their standard shift schedule is built for) and get the answer, the reason, and a suggested step, with the figures to back it.
 
 Every figure is synthetic. A seeded generator writes a year of sales, a small forecast engine turns them into a snapshot at build time, and the server only reads that snapshot. The engine computes every number once, ahead of time; the server can't compute, change or fetch anything, so every answer and the chart show exactly the figures in the snapshot.
 
@@ -95,7 +95,7 @@ Ask `get_shop_forecast` for a shop and a day to see the full calculation, for ex
 
 **The likely range comes from a backtest.** The engine is rerun from each of the last 84 mornings of the history, using only the sales before that morning for the usual day, the weekday pattern and the event lifts. The season curve is the full year's in every run, because one year of history has no earlier year to learn it from. Each run's forecasts for the next 14 days are compared with actual sales; the last 13 mornings have fewer than 14 days left to compare, so they count only the days that exist. The likely range is the most likely figure multiplied by the 10th and 90th percentiles of the actual-to-forecast ratio in that backtest. The band is calibrated on that same sample: about 8 days in 10 of those past days fell inside it, which is a description of the past, not a tested promise about new days. Totals (the remaining days this week, 7 and 14 days, an area, the chain) use the percentiles of their own sums rather than added daily ranges.
 
-In that backtest, the chain's daily forecast was off by 5% on a typical day, and single shops by 7% to 15%. "Off by" is the sales-weighted absolute percentage error: the total absolute difference between forecast and actual sales over all compared days, divided by total actual sales.
+In that backtest, the chain's daily forecasts were off by 5% in aggregate (sales-weighted absolute error), and single shops' by 7% to 15%. Each figure is one aggregate over every compared day: the total absolute difference between forecast and actual sales, divided by total actual sales. It is not the error on a typical or median day.
 
 **Alerts follow two plain rules.** A shop-day is *likely to run tight* when its most likely figure is above its staffing line (the sales its standard shift schedule is built for), and *could run tight* when only the top of its likely range is. A shop is *behind* its weekly target when even the top of its likely landing misses it, and *at risk* when only the top reaches it.
 
@@ -111,21 +111,21 @@ npm run data:snapshot   # sales + engine + backtest -> data/snapshot.json
 
 `scripts/build-snapshot.ts` runs the engine and the backtest and writes every figure together with the words the answers print for it ("$3,850", "$3,210 to $4,460", the verdict sentences, the alert reasons). Before it writes, guards fail the build on any em or en dash (a house style rule for the answers), any number that is not finite, or a file over 300 KB. The write is atomic (a temp file, then a rename). Add `-- --check` to either step to check without writing.
 
-The server (`src/server.ts`, `src/tools.ts`) imports only `data/snapshot.json`. It computes no numbers, holds no keys, reads no environment variables, and makes no network calls; the tools select and format what is already in the snapshot.
+At runtime the server takes every forecast figure and message from `data/snapshot.json`; besides the snapshot it imports only the MCP SDK packages, zod, and its own modules (the tools, name and day matching, the chart view and the endpoint checks). It computes no numbers, holds no keys, reads no environment variables, and makes no network calls; the tools select and format what is already in the snapshot.
 
 ## The public endpoint
 
 `api/mcp.ts` serves the MCP endpoint as one stateless Vercel Function, behind three checks in `src/endpoint.ts` that run before the MCP handler:
 
-- **Origin:** requests without an `Origin` header (every non-browser MCP client) pass. A browser `Origin` must be the endpoint's own host or one of Claude's web apps (`claude.ai`, `claude.com`); anything else gets 403. Responses carry no CORS headers.
-- **Size:** a request body over 64 KB gets 413 before it is parsed. A full client session measures under 400 bytes per request.
+- **Origin:** requests without an `Origin` header (every non-browser MCP client) pass. A present `Origin` must be a complete, well-formed origin (scheme, host and port, exactly as browsers send it) on an explicit allowlist: the endpoint's own origin, `https://claude.ai` and `https://claude.com`. An empty, malformed, opaque (`null`) or unlisted value gets 403. Responses carry no CORS headers.
+- **Size:** a POST body over 64 KB (65,536 bytes) gets 413 before it is parsed. In a full SDK client session (discovery or initialize, `tools/list`, `resources/read` and all five tools), the largest request measured 351 bytes on protocol 2026-07-28 and 168 bytes on 2025-11-25; `test/endpoint.test.ts` asserts every request in such a session stays under 2 KB.
 - **Batches:** a JSON-RPC batch of more than 10 messages gets 400.
 
 GET and DELETE on the endpoint answer 405 (the server keeps no sessions). Rate limiting belongs in front of the function: see "Deploy your own".
 
 ## How the tests prove the numbers match
 
-`npm test` runs the typecheck and 72 Vitest checks (3 more run only against a live endpoint). The CI workflow runs them on Node 20 and 22; locally they passed on Node 20.20, 22.24 and 24.18.
+`npm test` runs the typecheck and 73 Vitest checks (3 more run only against a live endpoint). The CI workflow runs them on Node 20 and 22; locally they passed on Node 20.20, 22.24 and 24.18.
 
 - **Rebuild equals committed.** The generator reproduces `data/sales.csv` byte for byte, and rebuilding the snapshot from it reproduces `data/snapshot.json` byte for byte. The generator and engine use only basic arithmetic and no locale formatting.
 - **The engine learns what was planted.** The Makers Market lift comes out within 0.08 of the hidden value at every shop it reaches (12 past runs), the college break effect within 0.06, and the closed days and weekday shapes are found from the sales alone.
@@ -133,7 +133,7 @@ GET and DELETE on the endpoint answer 405 (the server keeps no sessions). Rate l
 - **The tools say what the snapshot says.** `get_shop_forecast`, `get_week_vs_target` and `show_forecast_chart` are checked for every shop, every area and the chain; `get_shop_forecast` also for every shop on every forecast day; `get_overview` once; `list_alerts` unfiltered and with a set of shop, area, day and kind filters. In each case the text contains the snapshot's own strings and the `structuredContent` equals the snapshot's data. Name and day matching is checked on a list of typos, aliases, ids, ambiguous names and day phrases. Every answer is checked for the writing rules and the data notice.
 - **The chart gets exactly the snapshot.** For all 16 scopes the chart payload's days, totals and recent sales equal the snapshot, and its text fallback carries the same figures. The view's payload check accepts every real payload and refuses 15 malformed or oversized ones, and the view runs it before drawing.
 - **Bad input is refused, not crashed.** Twelve bad inputs (wrong types, empty or overlong names, unknown kinds, extra fields) come back as tool errors, both from the schemas and through an MCP client.
-- **The endpoint guards hold.** Foreign and opaque `Origin` headers get 403; no `Origin`, the endpoint's own origin and Claude's origins pass; a body over 64 KB gets 413, with or without a `Content-Length` header; a batch of 11 gets 400; and the Vercel Function's default export serves through the same checks.
+- **The endpoint guards hold.** No `Origin`, the endpoint's own origin, `https://claude.ai` and `https://claude.com` pass; 15 other values get 403, among them an empty header, `null`, a malformed value, `http://claude.ai`, a subdomain, an extra port, a trailing slash and two values in one header. A POST body over 64 KB gets 413, with or without a `Content-Length` header; a batch of 11 gets 400; and the Vercel Function's default export serves through the same checks.
 - **Read-only by construction.** All five tools carry read-only annotations, the snapshot is deep-frozen, calling every tool twice gives the same answers and leaves the snapshot unchanged, and the runtime code has no file writes, network calls or environment reads.
 - **Real MCP round trips.** The official TypeScript SDK client connects on protocol 2026-07-28 and on 2025-11-25, in-process and over real HTTP against the local server, and calls every tool. Raw JSON-RPC requests, as 2025-06-18 and 2025-11-25 hosts send them, are checked in-process. Against the local server, GET answers 405 and a foreign `Host` header gets 403.
 

@@ -10,8 +10,8 @@ describe('docs', () => {
   it("the README's worked example and accuracy figures are the snapshot's", () => {
     expect(readme).toContain(snapshot.scopes['wickerlamp-pier']!.days[3]!.why);
     expect(snapshot.overview.accuracyLine).toContain(`off by ${snapshot.scopes.chain!.backtest.typicalErrorLabel}`);
-    const shops = snapshot.overview.accuracyLine.match(/single shops by (\d+% to \d+%)/)![1]!;
-    expect(readme).toContain(`off by ${snapshot.scopes.chain!.backtest.typicalErrorLabel} on a typical day, and single shops by ${shops}`);
+    const shops = snapshot.overview.accuracyLine.match(/single shops' by (\d+% to \d+%)/)![1]!;
+    expect(readme).toContain(`off by ${snapshot.scopes.chain!.backtest.typicalErrorLabel} in aggregate (sales-weighted absolute error), and single shops' by ${shops}`);
     expect(readme).toContain(snapshot.week.label.replace(' Oct to ', ' to '));
   });
 

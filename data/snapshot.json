@@ -10084,6 +10084,6 @@
   "alertsLine": "7 shop-days likely to run tight and 10 that could, in the next 14 days; 4 shops behind or at risk on this week's target.",
   "shopsLine": "8 of 12 shops are on track or ahead this week. At risk: Saltwhorl Yard, Shuttleby Lane and Scholmere Green. Behind: Ledgerhall Row.",
   "eventsLine": "Coming up: Brisquell Lantern Tide (Fri 16 Oct to Sun 18 Oct), Brisquell Half Marathon (Sun 25 Oct), Scholmere College Open Day (Fri 23 Oct) and Old Brisquell Makers Market (Sat 24 Oct).",
-  "accuracyLine": "In the backtest, the chain's daily forecast was off by 5% on a typical day, and single shops by 7% to 15%."
+  "accuracyLine": "In the backtest, the chain's daily forecasts were off by 5% in aggregate (sales-weighted absolute error), and single shops' by 7% to 15%."
  }
 }

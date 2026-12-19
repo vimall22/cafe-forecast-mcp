@@ -311,7 +311,7 @@ export function buildSnapshot(rows: SalesRow[]): Snapshot {
     (byVerdict('at_risk').length ? ` At risk: ${list(byVerdict('at_risk'))}.` : '') +
     (byVerdict('behind').length ? ` Behind: ${list(byVerdict('behind'))}.` : '');
   const shopErrors = SHOPS.map((s) => scopes[s.id]!.backtest.typicalError);
-  const accuracyLine = `In the backtest, the chain's daily forecast was off by ${chain.backtest.typicalErrorLabel} on a typical day, and single shops by ${percent(Math.min(...shopErrors))} to ${percent(Math.max(...shopErrors))}.`;
+  const accuracyLine = `In the backtest, the chain's daily forecasts were off by ${chain.backtest.typicalErrorLabel} in aggregate (sales-weighted absolute error), and single shops' by ${percent(Math.min(...shopErrors))} to ${percent(Math.max(...shopErrors))}.`;
   const alertsLine = `${count(highs, 'shop-day')} likely to run tight and ${mediums} that could, in the next 14 days; ${count(targetAlerts.length, 'shop')} behind or at risk on this week's target.`;
   const eventsLine = eventsAhead.length
     ? `Coming up: ${list(eventsAhead.map((e) => `${e.name} (${e.dateLabel})`))}.`
