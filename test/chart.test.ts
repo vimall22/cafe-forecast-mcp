@@ -64,7 +64,7 @@ describe('the view document', () => {
     const urls = VIEW_HTML.match(/https?:\/\/[^\s'"<>)]+/g) ?? [];
     expect(urls.filter((u) => u !== 'http://www.w3.org/2000/svg')).toEqual([]);
     expect(VIEW_HTML).not.toMatch(/fetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon/);
-    expect(VIEW_HTML).not.toMatch(/[–—]/);
+    expect(VIEW_HTML).not.toMatch(/[\u2013\u2014]/);
   });
 
   it('speaks the MCP Apps handshake and draws the chart payload', () => {

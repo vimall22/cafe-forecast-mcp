@@ -401,7 +401,7 @@ footer { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
         render(msg.params);
         break;
       case 'ui/notifications/tool-cancelled':
-        if (!data) showMessage('The chart was cancelled.');
+        if (!data) showMessage('The chart was canceled.');
         break;
       case 'ui/notifications/host-context-changed':
         setTheme(msg.params);

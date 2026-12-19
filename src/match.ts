@@ -19,10 +19,10 @@ const CHAIN_ALIASES = ['all', 'all shops', 'chain', 'whole chain', 'everything',
 
 export function normalize(s: string): string {
   return s
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/&/g, ' and ')
-    .replace(/['’]/g, '')
+    .replace(/['\u2019]/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 }

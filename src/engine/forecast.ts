@@ -24,7 +24,7 @@ import type { SalesRow } from '../data/generate.js';
 
 export const PROFILE_WEEKS = 12;
 export const LEVEL_DAYS = 28;
-export const NEIGHBOUR_DAYS = 28;
+export const NEIGHBOR_DAYS = 28;
 
 export interface KnownEvent {
   id: string;
@@ -177,9 +177,9 @@ export function fitShop(h: History, s: number, end: number, season: number[], ev
       if (idx === 0) continue;
       // The 28 nearest usable days, earlier day first on a tie.
       const near: number[] = [];
-      for (let dist = 1; near.length < NEIGHBOUR_DAYS && (j - dist >= 0 || j + dist < end); dist++) {
+      for (let dist = 1; near.length < NEIGHBOR_DAYS && (j - dist >= 0 || j + dist < end); dist++) {
         for (const k of [j - dist, j + dist]) {
-          if (k < 0 || k >= end || near.length >= NEIGHBOUR_DAYS) continue;
+          if (k < 0 || k >= end || near.length >= NEIGHBOR_DAYS) continue;
           const v = deseasoned(h, s, k, weekday, season);
           if (v !== null) near.push(v);
         }

@@ -11,7 +11,7 @@ export const readText = (rel: string) => readFileSync(root(rel), 'utf8');
 export const committedSnapshot = (): Snapshot => JSON.parse(readText('data/snapshot.json')) as Snapshot;
 
 /** The writing rules every answer must keep: no dashes as punctuation, no broken values. */
-export const BROKEN = /[–—]|\bNaN\b|\bundefined\b|\bInfinity\b|\[object Object\]/;
+export const BROKEN = /[\u2013\u2014]|\bNaN\b|\bundefined\b|\bInfinity\b|\[object Object\]/;
 
 export const IN_PROCESS_URL = 'http://cafe-forecast.local/mcp';
 

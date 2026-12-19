@@ -35,7 +35,7 @@ describe('determinism', () => {
 
   it('the guards catch a dash, a broken number and an oversized file', () => {
     const snap = JSON.parse(json);
-    expect(checkSnapshot(snap, json.replace('Larkspindle Coffee', 'Larkspindle — Coffee')).join(' ')).toMatch(/writing rules/);
+    expect(checkSnapshot(snap, json.replace('Larkspindle Coffee', 'Larkspindle \u2014 Coffee')).join(' ')).toMatch(/writing rules/);
     expect(checkSnapshot({ ...snap, x: Number.NaN }, json).join(' ')).toMatch(/not finite/);
     expect(checkSnapshot(snap, json + ' '.repeat(MAX_BYTES)).join(' ')).toMatch(/Too big/);
   });
