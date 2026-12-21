@@ -8,7 +8,11 @@ Every figure is synthetic. A seeded generator writes a year of sales, a small fo
 
 ![The forecast chart for the whole chain: 14 days of actual sales, then the most likely line inside its likely range for the next 14 days](docs/chart.png)
 
-*The chart view as rendered by the MCP Apps host bridge (`AppBridge` from `@modelcontextprotocol/ext-apps`) in headless Chrome, by `npm run test:view`. A recording of it inside a claude.ai chat has not been made yet.*
+*The chart view as rendered by the MCP Apps host bridge (`AppBridge` from `@modelcontextprotocol/ext-apps`) in headless Chrome, by `npm run test:view`.*
+
+![A claude.ai chat: the question "show the Larkspindle chain forecast chart for the next 14 days" and the interactive forecast chart the connector draws in the reply](docs/chart-in-claude.gif)
+
+*The same chart inside a claude.ai chat (December 2026), with the connector added as described below. The question names the connector.*
 
 ## What you can ask
 
@@ -145,8 +149,7 @@ GET and DELETE on the endpoint answer 405 (the server keeps no sessions). Rate l
 - **The official MCP TypeScript SDK client 2.4.0** over HTTP, on protocol 2026-07-28 and 2025-11-25
 - **The live round-trip suite** (`MCP_URL=... npx vitest run test/mcp-roundtrip.test.ts`) against the deployed endpoint
 - **Claude Code** (headless, connecting to the deployed endpoint over remote HTTP), which answered forecast questions through the tools
-
-Rendering inside the claude.ai chat interface has not been recorded yet.
+- **claude.ai** (web, as a custom connector with no sign-in), which rendered the chart inside the chat: see the recording at the top
 
 ## Run it locally
 
@@ -196,6 +199,7 @@ scripts/                   data scripts, local server, view test
 data/sales.csv             one year of generated daily sales
 data/snapshot.json         every figure and message the server can return
 docs/chart.png             the chart, from the view test
+docs/chart-in-claude.gif   the chart inside a claude.ai chat
 test/                      Vitest suites and the view-test host
 ```
 
