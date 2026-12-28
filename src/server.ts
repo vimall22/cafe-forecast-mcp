@@ -49,8 +49,18 @@ export const INPUT_SCHEMAS = {
   show_forecast_chart: z.strictObject({ shop: SHOP }),
 };
 
+// Change notices are off on purpose. The tools and the view never change between
+// deploys, and the SDK's default (listChanged: true) invites every client to hold a
+// subscriptions/listen stream open. On a serverless host each one runs until the
+// function's time limit, is killed and is reopened, all day, for every open chat.
+// With these off, the SDK acknowledges a listen call and closes it at once.
+export const CAPABILITIES = { tools: { listChanged: false }, resources: { listChanged: false } } as const;
+
 export function buildServer(): McpServer {
-  const server = new McpServer({ name: SERVER_NAME, title: `${m.chain} forecast (demo)`, version: SERVER_VERSION }, { instructions: INSTRUCTIONS });
+  const server = new McpServer(
+    { name: SERVER_NAME, title: `${m.chain} forecast (demo)`, version: SERVER_VERSION },
+    { instructions: INSTRUCTIONS, capabilities: CAPABILITIES },
+  );
 
   server.registerTool('get_overview', {
     title: 'Overview this morning',
