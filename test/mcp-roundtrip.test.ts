@@ -88,6 +88,35 @@ describe('raw JSON-RPC, in-process', () => {
   }
 });
 
+// A listen stream that stays open burns a serverless function's whole time limit, over and over.
+describe('no idle streams', () => {
+  it('advertises no change notices', async () => {
+    const init = await rpc(inProcessFetch(), IN_PROCESS_URL, '2025-11-25', {
+      id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25', clientInfo: { name: 'raw', version: '1' }, capabilities: {} },
+    });
+    expect(init.json.result.capabilities.tools.listChanged).toBe(false);
+    expect(init.json.result.capabilities.resources.listChanged).toBe(false);
+  });
+
+  it('closes a subscriptions/listen call at once, even when the client asks for every notice', async () => {
+    const res = await inProcessFetch()(IN_PROCESS_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'subscriptions/listen' },
+      body: JSON.stringify({
+        jsonrpc: '2.0', id: 9, method: 'subscriptions/listen',
+        params: {
+          notifications: { toolsListChanged: true, resourcesListChanged: true, promptsListChanged: true, resourceSubscriptions: [VIEW_URI] },
+          _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientInfo': { name: 'raw', version: '1' }, 'io.modelcontextprotocol/clientCapabilities': {} },
+        },
+      }),
+    });
+    expect(res.status).toBe(200);
+    const body = await Promise.race([res.text(), new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000))]);
+    expect(body, 'the stream stayed open').not.toBeNull();
+    expect(body).toContain('"resultType":"complete"');
+  });
+});
+
 describe('over real HTTP against the local server', () => {
   let server: Awaited<ReturnType<typeof startLocalServer>>;
   beforeAll(async () => { server = await startLocalServer(0); });
